@@ -1,5 +1,67 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Despensa">
+<meta name="theme-color" content="#ffffff">
 <title>Despensa</title>
-<style>body{font-family:-apple-system,system-ui,sans-serif;padding:24px;max-width:600px;margin:auto}a{font-size:20px}</style></head>
-<body><h1>Despensa</h1><p>La app está en construcción.</p><p><a href="prueba-camara/">Prueba de cámara</a></p></body></html>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- Entrar -->
+<section id="entrar" class="pantalla-entrar" hidden>
+  <h1>Despensa</h1>
+  <form id="formEntrar" autocomplete="on">
+    <label>Correo
+      <input type="email" id="correo" autocomplete="username" required>
+    </label>
+    <label>Contraseña
+      <input type="password" id="clave" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="boton-principal">Entrar</button>
+    <p id="errorEntrar" class="error" role="alert"></p>
+  </form>
+</section>
+
+<!-- App -->
+<div id="app" hidden>
+  <main>
+    <section id="panel" class="seccion">
+      <header class="cabecera"><h1>Despensa</h1><span id="avisoCaducidad" class="caducidad">Caducidad</span></header>
+      <div class="vacio">Aquí irá el escáner.<br><a href="prueba-camara/">Abrir la prueba de cámara</a></div>
+    </section>
+    <section id="inventario" class="seccion" hidden>
+      <header class="cabecera"><h1>Inventario</h1></header>
+      <div class="vacio">Aquí irá la lista de productos.</div>
+    </section>
+    <section id="lista" class="seccion" hidden>
+      <header class="cabecera"><h1>Lista de la compra</h1></header>
+      <div class="vacio">Aquí irá la lista de la compra.</div>
+    </section>
+    <section id="ajustes" class="seccion" hidden>
+      <header class="cabecera"><h1>Ajustes</h1></header>
+      <div class="bloque">
+        <p>Has entrado como <strong id="usuarioActual"></strong>.</p>
+        <p id="estadoConexion" class="gris">Comprobando la conexión…</p>
+        <button id="btnSalir" class="boton-secundario">Cerrar sesión</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="barra" aria-label="Secciones">
+    <button data-ir="panel" class="activo">Panel</button>
+    <button data-ir="inventario">Inventario</button>
+    <button data-ir="lista">Lista</button>
+    <button data-ir="ajustes">Ajustes</button>
+  </nav>
+</div>
+
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

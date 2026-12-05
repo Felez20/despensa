@@ -8,9 +8,11 @@ Este repositorio solo contiene código. Nunca datos ni claves secretas.
 
 ## Estado
 
+- App (T-03): entrar con contraseña y barra de secciones; pantallas vacías.
 - `prueba-camara/`: prueba de lectura de QR de 2 cm y códigos EAN en el iPhone (tarea T-00).
 
 ## Librerías incluidas (`js/vendor/`)
 
 - [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) 3.1.8 (MIT): lectura de QR y códigos de barras.
+- [supabase-js](https://github.com/supabase/supabase-js) 2.120.0 (MIT): conexión con Supabase.
 - [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT): generación de QR.
