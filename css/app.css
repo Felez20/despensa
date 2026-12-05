@@ -209,3 +209,7 @@ legend { font-weight: 600; padding: 0 6px; }
 .aviso-lista { color: var(--naranja); font-size: 14px; margin: 4px 0; }
 .cuadricula-resumen .boton-principal { margin-top: 6px; }
 .cuadricula-resumen .boton-principal:disabled { background: #c7c7cc; }
+.acciones-cabecera { display: flex; align-items: center; gap: 4px; }
+.acciones-cabecera .boton-mas { margin: 0; }
+.ver-sin-stock { display: block; margin: 12px auto 24px; font-size: 15px; }
+.buscador-hoja { width: 100%; font: inherit; font-size: 17px; padding: 11px 12px; border: 1px solid var(--linea); border-radius: 10px; background: #f7f7f8; }

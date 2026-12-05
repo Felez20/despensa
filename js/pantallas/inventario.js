@@ -1,8 +1,9 @@
-// Inventario (T-05): buscador, filtro por ubicación y entrada manual con «+» (RN-21).
+// Inventario (T-05): solo los productos con stock (D-42), buscador, filtro por ubicación
+// y un único «+» arriba para registrar entradas manuales (RN-21).
 (function () {
   "use strict";
   var E = App.estado, esc = U.esc;
-  var filtro = { texto: "", ubicacion: "" };
+  var filtro = { texto: "", ubicacion: "", sinStock: false };
   var raiz;
 
   function nombreUbicacion(id) {
@@ -20,6 +21,7 @@
   function pintar() {
     var txt = filtro.texto.toLowerCase();
     var lista = E.productos.filter(function (p) {
+      if (!filtro.sinStock && U.stock(p).total === 0) return false;
       return (!filtro.ubicacion || String(p.ubicacion_id) === filtro.ubicacion) &&
              (!txt || p.nombre.toLowerCase().indexOf(txt) >= 0 || p.id.toLowerCase() === txt);
     });
@@ -32,11 +34,14 @@
           '<span class="fila-detalle">' + esc(detalle(p)) + '</span>' +
         '</button>' +
         '<span class="fila-cantidad">' + U.cantidad(p, s.total) + '</span>' +
-        '<button class="boton-mas" data-entrada="' + esc(p.id) + '" aria-label="Añadir ' + esc(p.nombre) + '">+</button>' +
       '</li>';
     }).join("");
     raiz.querySelector(".filas").innerHTML = html ||
-      '<li class="vacio">' + (E.productos.length ? "Nada coincide con la búsqueda." : "Aún no hay productos. Pulsa «Nuevo producto» o importa la plantilla desde Ajustes.") + '</li>';
+      '<li class="vacio">' + (filtro.texto || filtro.ubicacion ? "Nada coincide con la búsqueda." : "No hay nada en stock. Pulsa «+» para registrar una entrada.") + '</li>';
+    var sin = E.productos.filter(function (p) { return U.stock(p).total === 0; }).length;
+    var t = raiz.querySelector("#verSinStock");
+    t.hidden = !sin;
+    t.textContent = filtro.sinStock ? "Ocultar productos sin stock" : "Ver productos sin stock (" + sin + ")";
   }
 
   // Acceso a la cuadrícula de fruta y verdura (en el Mac se llega por aquí, sin escáner).
@@ -63,7 +68,7 @@
     var esCarne = App.esCarne(p);
     var congeladoPorDefecto = /congel/i.test(nombreUbicacion(p.ubicacion_id));
     // Fruta y verdura: por unidades o por paquetes (D-38). Un paquete suma sus unidades.
-    var porPaquete = App.esRaciones(p);
+    var porPaquete = App.esRaciones(p) && (p.unidades_por_paquete || 1) > 1;
     U.abrirHoja(
       '<h2>Añadir · ' + esc(p.nombre) + '</h2>' +
       (porPaquete ? '<div class="segmentos" id="forma"><button type="button" data-forma="unidad" class="activo">Unidades</button>' +
@@ -114,23 +119,50 @@
       });
   }
 
+  // «+» de arriba: se busca el producto (entre todos, también los que no tienen stock) y se registra la entrada.
+  function elegirProducto() {
+    var h = U.abrirHoja('<h2>Registrar una entrada</h2>' +
+      '<input type="search" id="buscaEntrada" class="buscador-hoja" placeholder="Buscar producto" autocomplete="off">' +
+      '<div class="segmentos vertical" id="resEntrada"></div>' +
+      '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button></div>');
+    function pintarRes() {
+      var t = h.querySelector("#buscaEntrada").value.trim().toLowerCase();
+      var lista = E.productos.filter(function (p) { return !t || p.nombre.toLowerCase().indexOf(t) >= 0; })
+        .sort(function (a, b) { return (b.veces_usado || 0) - (a.veces_usado || 0) || a.nombre.localeCompare(b.nombre); })
+        .slice(0, 8);
+      h.querySelector("#resEntrada").innerHTML = lista.map(function (p) {
+        return '<button data-p="' + esc(p.id) + '">' + esc(p.nombre) + '</button>';
+      }).join("") || '<p class="nota">Ningún producto con ese nombre. Créalo con «Nuevo producto».</p>';
+    }
+    h.querySelector("#buscaEntrada").addEventListener("input", pintarRes);
+    h.querySelector("#resEntrada").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-p]");
+      if (b) entradaManual(b.dataset.p);
+    });
+    pintarRes();
+    setTimeout(function () { h.querySelector("#buscaEntrada").focus(); }, 50);
+  }
+
   App.pantallas.inventario = {
     montar: function (el) {
       raiz = el;
       el.innerHTML =
-        '<header class="cabecera"><h1>Inventario</h1><button class="boton-texto" id="btnNuevo">Nuevo producto</button></header>' +
+        '<header class="cabecera"><h1>Inventario</h1><div class="acciones-cabecera">' +
+          '<button class="boton-texto" id="btnNuevo">Nuevo producto</button>' +
+          '<button class="boton-mas" id="btnEntrada" aria-label="Registrar una entrada">+</button></div></header>' +
         '<div class="filtros"><input type="search" id="buscar" placeholder="Buscar" autocomplete="off">' +
         '<select id="filtroUbicacion" aria-label="Ubicación"></select></div>' +
         '<div class="accesos-cuadricula" id="accesos"></div>' +
-        '<ul class="filas"></ul>';
+        '<ul class="filas"></ul>' +
+        '<button class="boton-texto ver-sin-stock" id="verSinStock" hidden></button>';
       el.querySelector("#buscar").addEventListener("input", function () { filtro.texto = this.value; pintar(); });
       el.querySelector("#filtroUbicacion").addEventListener("change", function () { filtro.ubicacion = this.value; pintar(); });
       el.querySelector("#btnNuevo").addEventListener("click", function () { App.pantallas.ficha.editar(null); });
+      el.querySelector("#btnEntrada").addEventListener("click", elegirProducto);
+      el.querySelector("#verSinStock").addEventListener("click", function () { filtro.sinStock = !filtro.sinStock; pintar(); });
       el.querySelector(".filas").addEventListener("click", function (ev) {
         var b = ev.target.closest("button");
-        if (!b) return;
-        if (b.dataset.entrada) entradaManual(b.dataset.entrada);
-        if (b.dataset.ficha) App.pantallas.ficha.abrir(b.dataset.ficha);
+        if (b && b.dataset.ficha) App.pantallas.ficha.abrir(b.dataset.ficha);
       });
     },
     pintar: function () { if (raiz) { pintarFiltros(); pintarAccesos(); pintar(); } }
