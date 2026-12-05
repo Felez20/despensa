@@ -1,5 +1,6 @@
-// Panel (T-10, T-11): cámara, cantidad, modo − / + y botón central.
-// Se elige cantidad y modo, se enfoca el código y se registra al pulsar (RN-15 a RN-19).
+// Panel (T-10, T-11): cámara, cantidad y modo − / +.
+// Se elige cantidad y modo, y al enfocar un código se registra solo (D-41, sustituye a D-21):
+// el código tiene que estar quieto dentro del marco medio segundo, para no registrar los QR vecinos al mover el móvil.
 (function () {
   "use strict";
   var E = App.estado, esc = U.esc;
@@ -9,6 +10,8 @@
   var bloqueado = null;          // código recién registrado: hay que sacarlo del marco para volver a usarlo
   var ultimo = { texto: null, hora: 0 };
   var ocupado = false;
+  var ESPERA = 500;              // ms que el código debe estar dentro del marco antes de registrarse
+  var vistoDesde = 0;
 
   function $(sel) { return raiz.querySelector(sel); }
 
@@ -39,12 +42,16 @@
       return;
     }
     if (texto === bloqueado) return;
-    if (enfocado && enfocado.texto === texto) return;
+    if (enfocado && enfocado.texto === texto) {
+      if (!ocupado && !document.querySelector(".hoja") && Date.now() - vistoDesde >= ESPERA) registrarAuto();
+      return;
+    }
     if (leyendo === texto) return;
     leyendo = texto;
     identificar(texto).then(function (r) {
       leyendo = null;
       enfocado = r;
+      vistoDesde = Date.now();
       pintarEnfoque();
     }).catch(function () { leyendo = null; });
   }
@@ -73,7 +80,7 @@
 
   function actualizarBoton() {
     var b = $("#botonCentral");
-    b.disabled = !enfocado || ocupado || !navigator.onLine;
+    b.disabled = false;
     $("#sinConexion").hidden = navigator.onLine;
   }
 
@@ -92,13 +99,20 @@
   }
 
   // ---------- Registrar ----------
+  function registrarAuto() {
+    if (!navigator.onLine || !enfocado || document.querySelector(".capa")) return;
+    bloqueado = enfocado.texto;          // no se repite hasta que el código salga del marco
+    pulsar();
+  }
+
   function pulsar() {
     if (!enfocado) return;
     var ahora = Date.now();
     if (enfocado.texto === ultimo.texto && ahora - ultimo.hora < 3000) return;   // RN-19
     var e = enfocado;
     if (e.tipo === "categoria") {
-      U.aviso("La cuadrícula de " + (e.categoria ? e.categoria.nombre.toLowerCase() : "fruta y verdura") + " llegará en el siguiente paso.");
+      if (e.categoria) App.cuadricula.abrir(e.categoria);
+      else U.aviso("Esta categoría no existe en la despensa.");
       return;
     }
     if (e.tipo === "codigo_nuevo") {
@@ -238,10 +252,11 @@
           '<p class="enfocado" id="enfocado"></p>' +
           '<div class="cantidad-panel"><button id="menos" aria-label="Menos">‹</button><output id="cantidad">1</output><button id="mas" aria-label="Más">›</button></div>' +
           '<div class="modo-panel"><button id="modoIzq" aria-label="Cambiar modo">‹</button>' +
-            '<button id="botonCentral" class="boton-central" disabled>-</button>' +
+            '<button id="botonCentral" class="boton-central" aria-label="Cambiar entre quitar y añadir">-</button>' +
             '<button id="modoDer" aria-label="Cambiar modo">›</button></div>' +
           '<div id="hueco" class="hueco"><label>Caducidad (opcional) <input type="date" id="cad"></label></div>' +
           '<p id="sinConexion" class="sin-conexion" hidden>Sin conexión: puedes consultar, pero no registrar.</p>' +
+          '<p class="nota centrada">Enfoca un código y se registra solo.</p>' +
         '</div>' +
         '<div id="tarjeta" class="tarjeta" hidden></div>';
 
@@ -258,7 +273,7 @@
       function cambiarModo() { modo = modo === "-" ? "+" : "-"; pintarControles(); }
       $("#modoIzq").addEventListener("click", cambiarModo);
       $("#modoDer").addEventListener("click", cambiarModo);
-      $("#botonCentral").addEventListener("click", pulsar);
+      $("#botonCentral").addEventListener("click", cambiarModo);   // el botón redondo solo cambia − / +
       $("#avisoCaducidad").addEventListener("click", function () { U.aviso("La pantalla de caducidades llegará más adelante."); });
       window.addEventListener("online", actualizarBoton);
       window.addEventListener("offline", actualizarBoton);

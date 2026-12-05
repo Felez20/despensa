@@ -175,3 +175,37 @@ legend { font-weight: 600; padding: 0 6px; }
   .tarjeta { bottom: 24px; }
   .tostada { bottom: 24px; }
 }
+.centrada { text-align: center; }
+.accesos-cuadricula { display: flex; gap: 8px; padding: 0 16px 12px; }
+.accesos-cuadricula button { flex: 1; }
+
+/* ---------- Cuadrícula de fruta y verdura ---------- */
+.cuadricula { display: flex; flex-direction: column; }
+.cuadricula .cabecera { align-items: center; }
+.boton-modo { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--negro); background: #fff; font-weight: 600; }
+.boton-modo.mas { background: var(--verde); border-color: var(--verde); color: #fff; }
+.ver-todas { align-self: flex-end; margin-right: 12px; }
+.cuadricula-cuerpo { flex: 1; padding: 0 12px 16px; }
+.grupo { font-size: 15px; color: var(--gris); font-weight: 600; margin: 16px 4px 8px; }
+.rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (min-width: 768px) { .rejilla { grid-template-columns: repeat(4, 1fr); } .cuadricula-cuerpo, .cuadricula-resumen { max-width: 900px; margin: 0 auto; width: 100%; } }
+.casilla { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 8px;
+           min-height: 112px; border: 1px solid var(--linea); border-radius: 14px; background: #fff; color: var(--negro); text-align: center; }
+.casilla.marcada { border-color: var(--negro); border-width: 2px; }
+.icono { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.icono.emoji { font-size: 34px; line-height: 1; }
+.icono.inicial { border-radius: 50%; background: #f2f2f7; font-weight: 700; font-size: 18px; color: var(--gris); }
+.casilla-nombre { font-size: 14px; line-height: 1.15; }
+.casilla-info { font-size: 12px; color: var(--gris); }
+.insignia { position: absolute; top: 6px; left: 6px; background: var(--negro); color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 13px; font-weight: 600; }
+.deshacer { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; background: #f2f2f7;
+            display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.cuadricula-resumen { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--linea); padding: 12px 16px;
+                      padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.resumen-linea { display: flex; justify-content: space-between; font-size: 15px; }
+.barra-raciones { position: relative; height: 8px; background: #f2f2f7; border-radius: 4px; margin: 8px 0; }
+.barra-raciones div { height: 100%; background: var(--verde); border-radius: 4px; }
+.barra-raciones i { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--naranja); }
+.aviso-lista { color: var(--naranja); font-size: 14px; margin: 4px 0; }
+.cuadricula-resumen .boton-principal { margin-top: 6px; }
+.cuadricula-resumen .boton-principal:disabled { background: #c7c7cc; }

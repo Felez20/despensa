@@ -39,6 +39,16 @@
       '<li class="vacio">' + (E.productos.length ? "Nada coincide con la búsqueda." : "Aún no hay productos. Pulsa «Nuevo producto» o importa la plantilla desde Ajustes.") + '</li>';
   }
 
+  // Acceso a la cuadrícula de fruta y verdura (en el Mac se llega por aquí, sin escáner).
+  function pintarAccesos() {
+    var cats = E.categorias.filter(function (c) { return c.qr_id; });
+    var el = raiz.querySelector("#accesos");
+    el.innerHTML = cats.map(function (c) { return '<button class="boton-secundario" data-cat="' + c.id + '">' + esc(c.nombre) + '</button>'; }).join("");
+    el.querySelectorAll("[data-cat]").forEach(function (b) {
+      b.addEventListener("click", function () { App.cuadricula.abrir(cats.find(function (c) { return c.id === Number(b.dataset.cat); })); });
+    });
+  }
+
   function pintarFiltros() {
     var sel = raiz.querySelector("#filtroUbicacion");
     sel.innerHTML = '<option value="">Todas</option>' + E.ubicaciones.map(function (u) {
@@ -111,6 +121,7 @@
         '<header class="cabecera"><h1>Inventario</h1><button class="boton-texto" id="btnNuevo">Nuevo producto</button></header>' +
         '<div class="filtros"><input type="search" id="buscar" placeholder="Buscar" autocomplete="off">' +
         '<select id="filtroUbicacion" aria-label="Ubicación"></select></div>' +
+        '<div class="accesos-cuadricula" id="accesos"></div>' +
         '<ul class="filas"></ul>';
       el.querySelector("#buscar").addEventListener("input", function () { filtro.texto = this.value; pintar(); });
       el.querySelector("#filtroUbicacion").addEventListener("change", function () { filtro.ubicacion = this.value; pintar(); });
@@ -122,6 +133,6 @@
         if (b.dataset.ficha) App.pantallas.ficha.abrir(b.dataset.ficha);
       });
     },
-    pintar: function () { if (raiz) { pintarFiltros(); pintar(); } }
+    pintar: function () { if (raiz) { pintarFiltros(); pintarAccesos(); pintar(); } }
   };
 })();
