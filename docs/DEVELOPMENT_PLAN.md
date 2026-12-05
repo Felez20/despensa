@@ -20,10 +20,10 @@ Ninguna tarea cambia algo ya aprobado sin preguntar antes.
 |---|---|---|
 | P-01 ✅ | Crear el repositorio público `despensa` en GitHub (la cuenta ya existe) y dar acceso a Claude | Miquel, con guía |
 | T-00 ✅ | **Prueba de cámara mínima** (sin Supabase): página que solo lee un QR de 2 cm y un EAN, publicada en GitHub Pages | Claude; prueba Miquel |
-| P-02 | Crear la cuenta gratuita de Supabase y el proyecto (región de la UE) | Miquel, con guía |
-| P-03 | Crear las dos cuentas de usuario en Supabase y cerrar el registro de cuentas nuevas | Miquel, con guía |
-| P-04 | Subir la documentación y la carpeta `iconos/` al repositorio | Claude |
-| P-05a | Preparar la plantilla de importación, ya cargada con el catálogo de fruta y verdura | Claude |
+| P-02 ✅ | Crear la cuenta gratuita de Supabase y el proyecto (región de la UE) | Miquel, con guía |
+| P-03 ✅ | Crear las dos cuentas de usuario en Supabase y cerrar el registro de cuentas nuevas | Miquel, con guía |
+| P-04 ✅ | Subir la documentación y la carpeta `iconos/` al repositorio | Claude |
+| P-05a ✅ | Preparar la plantilla de importación, ya cargada con el catálogo de fruta y verdura | Claude |
 | P-05 | Rellenar la plantilla de importación con la lista de productos | Miquel |
 
 ## Tareas de la versión 1.0
@@ -34,9 +34,9 @@ Ordenadas por dependencias. Cada bloque termina con algo que se puede probar.
 
 | Tarea | Qué | Depende de |
 |---|---|---|
-| T-01 | Guion SQL 1: tablas, ID automático `DSP-0001` y seguridad por filas | P-02 |
-| T-02 | Guion SQL 2: funciones `registrar_movimiento`, `congelar`, `marcar_comprado`, `actualizar_lista` | T-01 |
-| T-03 | Esqueleto de la app: entrar con contraseña, barra inferior y pantallas vacías, publicado en GitHub Pages | P-01, P-03 |
+| T-01 ✅ | Guion SQL 1: tablas, ID automático `DSP-0001` y seguridad por filas | P-02 |
+| T-02 ✅ | Guion SQL 2: funciones `registrar_movimiento`, `congelar`, `marcar_comprado`, `actualizar_lista` | T-01 |
+| T-03 ✅ | Esqueleto de la app: entrar con contraseña, barra inferior y pantallas vacías, publicado en GitHub Pages | P-01, P-03 |
 | T-04 | **Prueba de cámara en el iPhone:** leer un QR de 2 cm y un EAN desde Safari y desde la pantalla de inicio | T-03 |
 
 *Si T-04 falla, nos paramos y revisamos la librería o el tamaño del QR antes de seguir.*
