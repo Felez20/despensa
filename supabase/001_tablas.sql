@@ -164,6 +164,13 @@ alter table receta_ingredientes enable row level security;
 revoke all on all tables    in schema public from anon;
 revoke all on all sequences in schema public from anon;
 
+-- Permisos explícitos para las cuentas de la casa (el proyecto no los da solo).
+grant usage on schema public to authenticated;
+grant select on all tables in schema public to authenticated;
+grant insert, update, delete on categorias, ubicaciones, codigos_barras, recetas, receta_ingredientes to authenticated;
+grant insert, update on productos to authenticated;
+grant usage on sequence productos_num_seq to authenticated;
+
 -- Configuración: las cuentas de la casa leen y editan.
 create policy casa_todo on categorias          for all to authenticated using (true) with check (true);
 create policy casa_todo on ubicaciones         for all to authenticated using (true) with check (true);
@@ -181,4 +188,3 @@ create policy casa_editar on productos for update to authenticated using (true) 
 create policy casa_leer on existencias  for select to authenticated using (true);
 create policy casa_leer on movimientos  for select to authenticated using (true);
 create policy casa_leer on lista_compra for select to authenticated using (true);
-revoke insert, update, delete on existencias, movimientos from authenticated;
