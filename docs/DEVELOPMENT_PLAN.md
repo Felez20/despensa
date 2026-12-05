@@ -55,8 +55,8 @@ Ordenadas por dependencias. Cada bloque termina con algo que se puede probar.
 
 | Tarea | Qué | Depende de |
 |---|---|---|
-| T-10 | Panel: cámara, marco, cantidad, modo − / + y botón central | T-04, T-07 |
-| T-11 | Registrar con QR: tarjeta de resultado, pregunta Nevera / Congelado, sin dobles, aviso de lista | T-10 |
+| T-10 ✅ | Panel: cámara, marco, cantidad, modo − / + y botón central | T-04, T-07 |
+| T-11 ✅ | Registrar con QR: tarjeta de resultado, pregunta Nevera / Congelado, sin dobles, aviso de lista | T-10 |
 | T-12 | Modo + con caducidad opcional, y entrada manual desde el inventario | T-11 |
 | T-13 | Códigos de barras: asignación la primera vez y Open Food Facts | T-11 |
 | T-14 | QR de categoría: cuadrícula de fruta y verdura (mitades y cuartos); carne con raciones por paquete | T-11 |
