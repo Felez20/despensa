@@ -125,7 +125,9 @@ Verdura que no llega a una ración por pieza, manojo o bolsa:
 
 ## Unidad y paquete (D-38, 5/12)
 
-Todas las frutas y verduras se pueden registrar **por unidades o por paquetes**. Cada pieza tiene **una sola unidad y un solo paquete estándar**, elegidos por Claude. El stock se guarda siempre en unidades: un paquete suma sus unidades. Las raciones se calculan con «raciones por unidad». Cuando no existe un paquete habitual (una sandía, una lechuga), el paquete es igual que la unidad. Las versiones «sueltas» de las tablas de arriba desaparecen: la unidad ya es la pieza suelta y el paquete, la bandeja o el manojo.
+Todas las frutas y verduras se pueden registrar **por unidades o por paquetes**. El stock se guarda tal cual: si entran 2 paquetes, hay 2 paquetes, y al acabar uno se resta un paquete. Si de la misma pieza hay paquete y unidades a la vez, la app pregunta de cuál restar.
+
+Cada pieza tiene **un solo paquete estándar**, elegido por Claude, que **solo sirve para calcular raciones** de forma aproximada (mínimo, óptimo y propuesta de la lista): un paquete cuenta como «raciones por unidad × unidades por paquete». Cuando no existe un paquete habitual (una sandía, una lechuga), el paquete es igual que la unidad.
 
 Esta tabla manda sobre las de arriba para la app. Se puede cambiar cada valor en la ficha del producto.
 

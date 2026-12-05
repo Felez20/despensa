@@ -39,8 +39,9 @@
         : "Congelado el " + U.fecha(e.fecha_congelacion);
       if (e.raciones_por_paquete) info += " · " + e.raciones_por_paquete + " rac./paquete";
       var aviso = e.zona === "fresco" && e.caducidad && U.diasHasta(e.caducidad) <= 3 ? " rojo" : "";
+      var forma = e.formato === "paquete" ? (e.cantidad === 1 ? " paquete" : " paquetes") : "";
       return '<li class="lote' + aviso + '"><div><strong>' + (e.zona === "fresco" ? "Fresco" : "Congelado") + ' · ' +
-        U.cantidad(p, e.cantidad) + '</strong><span>' + esc(info) + '</span></div>' +
+        U.cantidad(p, e.cantidad) + forma + '</strong><span>' + esc(info) + '</span></div>' +
         '<div class="ajuste"><button data-ajuste="-1" data-lote="' + e.id + '" aria-label="Quitar uno">−</button>' +
         '<button data-ajuste="1" data-lote="' + e.id + '" aria-label="Añadir uno">+</button></div></li>';
     }).join("") || '<li class="vacio">No hay existencias.</li>';
@@ -52,7 +53,9 @@
       '<div class="ficha">' +
         '<h1>' + esc(p.nombre) + '</h1>' +
         '<p class="gris">' + esc(cat.nombre) + ' · ' + esc(ubi.nombre) + '</p>' +
-        '<p class="stock-grande">' + U.cantidad(p, s.total) + '<small> ' + (p.cuenta_por === "paquetes" ? "paquetes" : "unidades") + '</small></p>' +
+        (App.esRaciones(p) && s.paquetes
+          ? '<p class="stock-grande">' + s.paquetes + '<small> paq.</small>' + (s.unidades ? ' · ' + U.cantidad(p, s.unidades) + '<small> unid.</small>' : "") + '</p>'
+          : '<p class="stock-grande">' + U.cantidad(p, s.total) + '<small> ' + (p.cuenta_por === "paquetes" ? "paquetes" : "unidades") + '</small></p>') +
         (App.esCarne(p) ? '<p class="gris">' + s.medida + ' raciones en total</p>' : "") +
         '<h2>Existencias</h2><ul class="lotes">' + htmlLotes + '</ul>' +
         '<p class="nota">Los botones − y + corrigen errores (ajuste manual). Para registrar una compra usa el + del inventario o el escáner.</p>' +
@@ -101,7 +104,7 @@
     var html = '<h2>Congelar · ' + esc(p.nombre) + '</h2>';
     if (frescos.length > 1) {
       html += '<p>¿De qué lote?</p><div class="segmentos vertical">' + frescos.map(function (e) {
-        return '<button type="button" data-lote="' + e.id + '">' + U.cantidad(p, e.cantidad) + ' · ' +
+        return '<button type="button" data-lote="' + e.id + '">' + U.cantidad(p, e.cantidad) + (e.formato === "paquete" ? " paq." : "") + ' · ' +
           (e.caducidad ? "caduca el " + U.fecha(e.caducidad) : "sin fecha") + '</button>';
       }).join("") + '</div>';
     }
@@ -185,7 +188,7 @@
       var r = cat.objetivo_medida === "raciones";
       c.querySelector(".solo-raciones").hidden = !r;
       c.querySelector("#campoCuenta").hidden = r;   // fruta y verdura: unidades y paquetes (D-38)
-      c.querySelector("#lblUpp").firstChild.textContent = r ? "Unidades por paquete estándar" : "Unidades por paquete (opcional)";
+      c.querySelector("#lblUpp").firstChild.textContent = r ? "Unidades por paquete estándar (solo para calcular raciones)" : "Unidades por paquete (opcional)";
     }
     c.querySelector("#f_cat").addEventListener("change", verRaciones);
     verRaciones();

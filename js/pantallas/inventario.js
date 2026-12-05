@@ -12,6 +12,7 @@
 
   function detalle(p) {
     var s = U.stock(p);
+    if (s.paquetes && s.unidades) return s.paquetes + (s.paquetes === 1 ? " paquete" : " paquetes") + " · " + U.cantidad(p, s.unidades) + " unid.";
     if (s.fresco && s.congelado) return U.cantidad(p, s.fresco) + " fresco · " + U.cantidad(p, s.congelado) + " congelado";
     return nombreUbicacion(p.ubicacion_id) + (s.congelado ? " · congelado" : "");
   }
@@ -52,11 +53,11 @@
     var esCarne = App.esCarne(p);
     var congeladoPorDefecto = /congel/i.test(nombreUbicacion(p.ubicacion_id));
     // Fruta y verdura: por unidades o por paquetes (D-38). Un paquete suma sus unidades.
-    var porPaquete = App.esRaciones(p) && (p.unidades_por_paquete || 1) > 1;
+    var porPaquete = App.esRaciones(p);
     U.abrirHoja(
       '<h2>Añadir · ' + esc(p.nombre) + '</h2>' +
-      (porPaquete ? '<div class="segmentos" id="forma"><button type="button" data-forma="1" class="activo">Unidades</button>' +
-        '<button type="button" data-forma="' + p.unidades_por_paquete + '">Paquetes de ' + p.unidades_por_paquete + '</button></div>' : "") +
+      (porPaquete ? '<div class="segmentos" id="forma"><button type="button" data-forma="unidad" class="activo">Unidades</button>' +
+        '<button type="button" data-forma="paquete">Paquetes</button></div>' : "") +
       '<label class="campo">Cantidad' + (p.admite_cuartos ? " (en cuartos: 4 = una entera)" : "") + U.contador(p.admite_cuartos ? 4 : 1) + '</label>' +
       '<div class="segmentos" role="radiogroup">' +
         '<button type="button" data-zona="fresco" class="' + (congeladoPorDefecto ? "" : "activo") + '">Nevera / despensa</button>' +
@@ -69,10 +70,10 @@
       function (h) {
         U.activarContadores(h);
         var zona = congeladoPorDefecto ? "congelado" : "fresco";
-        var factor = 1;
+        var formato = "unidad";
         h.querySelectorAll("[data-forma]").forEach(function (b) {
           b.addEventListener("click", function () {
-            factor = Number(b.dataset.forma);
+            formato = b.dataset.forma;
             h.querySelectorAll("[data-forma]").forEach(function (x) { x.classList.toggle("activo", x === b); });
           });
         });
@@ -87,16 +88,16 @@
         });
         h.querySelector("#btnAnadir").addEventListener("click", function () {
           var contadores = h.querySelectorAll(".contador output");
-          var n = Number(contadores[0].textContent) * factor;
+          var n = Number(contadores[0].textContent);
           this.disabled = true;
           Datos.registrar({
             producto: id, tipo: "compra", cantidad: n, zona: zona,
             caducidad: zona === "fresco" ? h.querySelector("#cad").value : null,
             raciones: esCarne ? Number(contadores[1].textContent) : null,
-            origen: "inventario"
+            origen: "inventario", formato: porPaquete ? formato : null
           }).then(function (r) {
             U.cerrarHoja();
-            U.aviso("+" + U.cantidad(p, n) + " · " + p.nombre + " · ahora hay " + U.cantidad(p, r.quedan));
+            U.aviso("+" + U.cantidad(p, n) + (porPaquete && formato === "paquete" ? (n === 1 ? " paquete" : " paquetes") : "") + " · " + p.nombre);
             App.recargar();
           }).catch(function (e) { U.aviso(U.mensajeError(e)); this.disabled = false; }.bind(this));
         });

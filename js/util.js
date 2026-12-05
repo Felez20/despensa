@@ -18,12 +18,13 @@
   }
 
   function stock(p) {
-    var fresco = 0, congelado = 0, medida = 0;
+    var fresco = 0, congelado = 0, medida = 0, paquetes = 0, unidades = 0;
     (p.existencias || []).forEach(function (e) {
       if (e.zona === "fresco") fresco += e.cantidad; else congelado += e.cantidad;
+      if (e.formato === "paquete") paquetes += e.cantidad; else unidades += e.cantidad;
       medida += e.cantidad * (e.raciones_por_paquete || 1);
     });
-    return { fresco: fresco, congelado: congelado, total: fresco + congelado, medida: medida };
+    return { fresco: fresco, congelado: congelado, total: fresco + congelado, medida: medida, paquetes: paquetes, unidades: unidades };
   }
 
   // Días que faltan hasta una fecha (YYYY-MM-DD), en la hora del dispositivo.

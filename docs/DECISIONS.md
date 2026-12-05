@@ -42,7 +42,7 @@ Todas las decisiones del proyecto, con su motivo. Las tomó Miquel en las fases 
 | D-35 | Las piezas con emoji de Apple lo mantienen; las 56 que no tienen emoji llevan un dibujo propio (SVG) con el mismo estilo, guardado en la carpeta `iconos/` de la app | Petición de Miquel | 5 |
 | D-36 | En la Macrofase 1, Claude sube el código directamente al repositorio de GitHub. Miquel solo crea el repositorio público `despensa`, da acceso a Claude y prueba. Sigue sin instalarse nada en el Mac | Petición de Miquel (5/12): más cómodo que subir archivos a mano | 6 |
 | D-37 | El escáner abre con zoom 2× (botones 1×, 2×, 3×) y un marco pequeño; solo se lee lo que está dentro del marco | Prueba T-00 (5/12): el iPhone no enfoca de cerca y la hoja tiene muchos QR juntos. Con zoom lee bien a 15–20 cm | 6 |
-| D-38 | Toda la fruta y verdura se puede registrar por unidades o por paquetes. Una sola unidad y un solo paquete estándar por pieza (tabla en el catálogo); el stock se guarda en unidades | Petición de Miquel (5/12): simplificar | 6 |
+| D-38 | Toda la fruta y verdura se puede registrar por unidades o por paquetes. El stock se guarda tal cual (paquetes y unidades por separado); se resta lo que se pica y, si hay de los dos, la app pregunta. Cada pieza tiene un paquete estándar (tabla en el catálogo) que solo sirve para calcular raciones: mínimo, óptimo y propuesta de la lista | Petición de Miquel (5/12): simplificar | 6 |
 | D-32 | Siguiente versión: recetas y buscador. Más adelante: notificaciones, historial, consumo de congelados, «tirado», Mudita, Raspberry | Priorización | 1 |
 
 ## Supuestos revisados con Miquel (5/12)

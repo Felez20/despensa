@@ -15,7 +15,7 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
 ## 2. Cantidades
 
 - **RN-06 · Siempre enteros.** Las cantidades son números enteros. Nunca se usan gramos ni mililitros.
-- **RN-07 · Paquetes o unidades.** Cada producto se cuenta de una sola forma: por **paquetes** o por **unidades**. Se elige en su ficha. Excepción: la fruta y la verdura se pueden registrar de las dos formas; el stock se guarda en unidades y un paquete suma las unidades de su paquete estándar (D-38).
+- **RN-07 · Paquetes o unidades.** Cada producto se cuenta de una sola forma: por **paquetes** o por **unidades**. Se elige en su ficha. Excepción: la fruta y la verdura se pueden registrar de las dos formas. El stock se guarda tal cual (paquetes y unidades por separado); se resta lo que se pica y, si hay de los dos, la app pregunta. El paquete estándar solo sirve para calcular raciones (D-38).
 - **RN-08 · Granel.** Un producto a granel (arroz, harina…) se cuenta por paquetes y se resta cuando el paquete se acaba.
 - **RN-09 · Mitades y cuartos.** Sandía, melones, piña, calabaza, col, lombarda y coliflor se pueden registrar enteras, por mitades o por cuartos. La app las guarda como **cuartos enteros** (media sandía = 2 cuartos; una entera = 4), así que las cuentas siguen siendo enteras. En pantalla se muestran como piezas: «1½ sandías».
 
