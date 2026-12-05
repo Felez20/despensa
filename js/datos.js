@@ -90,6 +90,11 @@
       return rpc("congelar", { p_producto: producto, p_cantidad: cantidad, p_lote: lote || null, p_dispositivo: dispositivo() });
     },
 
+    // ---------- Códigos de barras ----------
+    codigoBarras: function (codigo) {
+      return sb.from("codigos_barras").select("*").eq("codigo", codigo).maybeSingle().then(comprobar);
+    },
+
     // ---------- Lista ----------
     anadirALista: function (producto, cantidad, texto) {
       return rpc("anadir_a_lista", { p_producto: producto || null, p_texto: texto || null, p_cantidad: cantidad || null });

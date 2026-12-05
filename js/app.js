@@ -52,10 +52,14 @@
   }
 
   function ir(seccion) {
+    var antes = App.pantallas[App.actual];
+    if (antes && antes.ocultar && seccion !== App.actual) antes.ocultar();
     App.actual = seccion;
     document.querySelectorAll(".seccion").forEach(function (s) { s.hidden = s.id !== seccion; });
     document.querySelectorAll(".barra button").forEach(function (x) { x.classList.toggle("activo", x.dataset.ir === seccion); });
     if (App.pantallas.ficha) App.pantallas.ficha.cerrar();
+    var p = App.pantallas[seccion];
+    if (p && p.mostrar) p.mostrar();
     pintarActual();
   }
 
@@ -73,6 +77,8 @@
       });
     }
     App.recargar();
+    var p = App.pantallas[App.actual];
+    if (p && p.mostrar) p.mostrar();
   }
 
   // Entrar
@@ -89,8 +95,11 @@
   });
 
   // Al volver a la app (por ejemplo, desde otra pestaña o desde el iPad) se recargan los datos.
+  // La cámara se apaga cuando la app no se ve, para ahorrar batería.
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && !$("app").hidden) App.recargar();
+    var p = App.pantallas[App.actual];
+    if (document.hidden) { if (p && p.ocultar) p.ocultar(); return; }
+    if (!$("app").hidden) { App.recargar(); if (p && p.mostrar) p.mostrar(); }
   });
 
   // Se arranca cuando todos los scripts de pantallas se han cargado.
