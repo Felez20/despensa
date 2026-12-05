@@ -126,7 +126,13 @@
       return rpc("anadir_a_lista", { p_producto: producto || null, p_texto: texto || null, p_cantidad: cantidad || null });
     },
     lineasPendientes: function () {
-      return sb.from("lista_compra").select("*").eq("estado", "pendiente").then(comprobar);
-    }
+      return sb.from("lista_compra").select("*").eq("estado", "pendiente").order("creado_en").then(comprobar);
+    },
+    revisarLista: function () { return rpc("revisar_lista", {}); },
+    marcarComprado: function (linea, cantidad, raciones) {
+      return rpc("marcar_comprado", { p_linea: linea, p_cantidad: cantidad || null, p_raciones: raciones || null, p_dispositivo: dispositivo() });
+    },
+    quitarDeLista: function (linea) { return rpc("quitar_de_lista", { p_linea: linea }); },
+    cambiarCantidadLista: function (linea, cantidad) { return rpc("cambiar_cantidad_lista", { p_linea: linea, p_cantidad: cantidad }); }
   };
 })();

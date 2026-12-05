@@ -222,3 +222,14 @@ legend { font-weight: 600; padding: 0 6px; }
 .signo[data-signo="+"]::after { transform: translate(-50%, -50%) rotate(90deg); }
 .boton-central.signo { --signo: 34px; --grosor: 3px; }
 .contador .signo { --signo: 16px; }
+
+/* Lista de la compra */
+.linea { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--linea); background: #fff; }
+.circulo { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--gris); background: #fff; }
+.circulo:active { background: var(--verde); border-color: var(--verde); }
+.linea-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.linea-texto .fila-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linea-cantidad { flex: none; display: flex; align-items: center; gap: 2px; }
+.linea-cantidad span { min-width: 30px; text-align: center; font-variant-numeric: tabular-nums; font-size: 16px; white-space: nowrap; }
+.linea-cantidad button { width: 34px; height: 34px; border-radius: 50%; background: #f2f2f7; color: var(--negro); --signo: 12px; }
+.quitar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: none; color: var(--gris); font-size: 24px; line-height: 1; }
