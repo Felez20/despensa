@@ -69,7 +69,7 @@ Ordenadas por dependencias. Cada bloque termina con algo que se puede probar.
 | Tarea | Qué | Depende de |
 |---|---|---|
 | T-16 ✅ | Lista automática: mínimos, cantidades, comprado, quitar, añadir a mano | T-02, T-05 |
-| T-17 | Objetivos por categoría y propuesta de fruta y verdura con aviso ±20 % y «Preparar compra» | T-16, T-14 |
+| T-17 ✅ | Objetivos por categoría y propuesta de fruta y verdura con aviso ±20 % y «Preparar compra» | T-16, T-14 |
 | T-18 | «Caducidad» en el panel y pantalla de caducidades | T-12 |
 
 ### Bloque E · Cierre

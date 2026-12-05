@@ -23,6 +23,7 @@
     if (!p) return "";
     if (App.esCarne(p)) return " raciones";
     if (p.cuenta_por === "paquetes") return l.cantidad === 1 ? " paquete" : " paquetes";
+    if (App.esRaciones(p)) return l.cantidad === 1 ? " unidad" : " unidades";
     return "";
   }
 
@@ -37,17 +38,24 @@
     var ls = lineas.slice().sort(function (a, b) { return orden(a) - orden(b) || texto(a).localeCompare(texto(b)); });
     raiz.querySelector(".filas").innerHTML = ls.map(function (l) {
       var esCat = l.categoria_id && !l.producto_id;
-      var detalle = esCat ? "Faltan raciones para llegar al óptimo" : l.origen === "manual" ? "Añadido a mano" : l.origen === "propuesta" ? "Propuesta" : "En el mínimo";
-      return '<li class="linea">' +
-        '<button class="circulo" data-comprar="' + l.id + '" aria-label="Marcar como comprado"></button>' +
+      var detalle = esCat ? "Toca para ver la propuesta de piezas" : l.origen === "manual" ? "Añadido a mano" : l.origen === "propuesta" ? "Propuesta" : "En el mínimo";
+      return '<li class="linea' + (esCat ? ' linea-propuesta" data-propuesta="' + l.id : '') + '">' +
+        (esCat ? '<span class="circulo-hueco"></span>' : '<button class="circulo" data-comprar="' + l.id + '" aria-label="Marcar como comprado"></button>') +
         '<div class="linea-texto"><span class="fila-nombre">' + esc(texto(l)) + '</span><span class="fila-detalle">' + esc(detalle) + '</span></div>' +
-        (l.cantidad != null ?
+        (esCat ? '<div class="linea-cantidad"><span>' + l.cantidad + (l.cantidad === 1 ? ' ración' : ' raciones') + '</span></div>' : l.cantidad != null ?
           '<div class="linea-cantidad"><button class="signo" data-signo="-" data-menos="' + l.id + '" aria-label="Menos"></button>' +
           '<span>' + l.cantidad + esc(unidad(l)) + '</span>' +
           '<button class="signo" data-signo="+" data-mas="' + l.id + '" aria-label="Más"></button></div>' : "") +
         '<button class="quitar" data-quitar="' + l.id + '" aria-label="Quitar de la lista">×</button>' +
       '</li>';
     }).join("") || '<li class="vacio">No falta nada.</li>';
+    // «Preparar compra» de fruta y verdura aunque no haya bajado del mínimo (RN-43).
+    raiz.querySelector(".preparar").innerHTML = E.categorias.filter(function (c) { return c.objetivo_medida === "raciones"; })
+      .map(function (c) { return '<button class="boton-secundario" data-preparar="' + c.id + '">Preparar compra · ' + esc(c.nombre) + '</button>'; }).join("");
+  }
+
+  function abrirPropuesta(c, cantidad) {
+    App.propuesta.abrir(c, cantidad, function () { App.recargar().then(cargar); });
   }
 
   function linea(id) { return lineas.find(function (l) { return l.id === Number(id); }); }
@@ -137,9 +145,15 @@
       raiz = el;
       el.innerHTML =
         '<header class="cabecera"><h1>Lista</h1><button class="boton-mas signo" data-signo="+" id="btnAnadirLista" aria-label="Añadir a la lista"></button></header>' +
-        '<ul class="filas"></ul>';
+        '<ul class="filas"></ul><div class="preparar"></div>';
+      el.querySelector(".preparar").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-preparar]");
+        if (b) abrirPropuesta(categoria(Number(b.dataset.preparar)));
+      });
       el.querySelector("#btnAnadirLista").addEventListener("click", anadir);
       el.querySelector(".filas").addEventListener("click", function (ev) {
+        var lp = ev.target.closest("[data-propuesta]");
+        if (lp && !ev.target.closest("[data-quitar]")) { var lc = linea(lp.dataset.propuesta); abrirPropuesta(categoria(lc.categoria_id), lc.cantidad); return; }
         var b = ev.target.closest("button");
         if (!b) return;
         var l;

@@ -231,5 +231,12 @@ legend { font-weight: 600; padding: 0 6px; }
 .linea-texto .fila-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .linea-cantidad { flex: none; display: flex; align-items: center; gap: 2px; }
 .linea-cantidad span { min-width: 30px; text-align: center; font-variant-numeric: tabular-nums; font-size: 16px; white-space: nowrap; }
-.linea-cantidad button { width: 34px; height: 34px; border-radius: 50%; background: #f2f2f7; color: var(--negro); --signo: 12px; }
-.quitar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: none; color: var(--gris); font-size: 24px; line-height: 1; }
+.linea-cantidad button { border: 0; width: 34px; height: 34px; border-radius: 50%; background: #f2f2f7; color: var(--negro); --signo: 12px; }
+.quitar { border: 0; flex: none; width: 34px; height: 34px; border-radius: 50%; background: none; color: var(--gris); font-size: 24px; line-height: 1; }
+.linea-propuesta { cursor: pointer; }
+.circulo-hueco { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--gris); }
+.preparar { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.propuesta-nota { margin: 4px 16px 8px; font-size: 14px; }
+.propuesta .linea .icono { flex: none; }
+.propuesta-resumen .boton-principal:disabled { background: #c7c7cc; }
+.lista-piezas { max-height: 50vh; overflow: auto; }

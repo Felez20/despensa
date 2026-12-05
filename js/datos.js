@@ -129,6 +129,7 @@
       return sb.from("lista_compra").select("*").eq("estado", "pendiente").order("creado_en").then(comprobar);
     },
     revisarLista: function () { return rpc("revisar_lista", {}); },
+    guardarPropuesta: function (categoria, piezas) { return rpc("guardar_propuesta", { p_categoria: categoria, p_piezas: piezas }); },
     marcarComprado: function (linea, cantidad, raciones) {
       return rpc("marcar_comprado", { p_linea: linea, p_cantidad: cantidad || null, p_raciones: raciones || null, p_dispositivo: dispositivo() });
     },
