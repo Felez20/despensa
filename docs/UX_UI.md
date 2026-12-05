@@ -41,8 +41,8 @@ El bloque central (visor, cantidad y botón) queda centrado en el espacio libre,
 | Tras pulsar + | «+2 · Arroz redondo · Ahora hay 3» |
 | Se quita más de lo que hay | Resta lo que hay y deja el producto en 0, sin aviso (RN-14) |
 | Varios lotes del producto | Lista de los lotes con su caducidad (o raciones, en la carne) para elegir de cuál restar (RN-25) |
-| Código de barras nuevo | Pantalla para elegir el producto (o crear uno), nombre sugerido por Open Food Facts y «cada escaneo suma: 1 / 6 (pack) / otro». Botón «Guardar y sumar» |
-| Código de barras conocido | Igual que un QR: «+6 · Cerveza · Estrella Damm · ahora hay 14 latas» |
+| Código de barras nuevo | Pantalla para elegir el producto (o crear uno), nombre sugerido por Open Food Facts, marca y «cada escaneo suma: 1 / 6 (pack) / otro». Botón «Guardar y sumar» |
+| Código de barras conocido | Igual que un QR: «+6 · Cerveza · Ahora hay 14». La marca no sale (D-40) |
 | QR de Fruta o Verdura | Cuadrícula de piezas (ver apartado 9, en revisión) |
 | QR de Carne en modo + | Pide las raciones del paquete. Embutido y Queso funcionan como cualquier producto |
 | Sin conexión | Aviso fijo «Sin conexión: puedes consultar, pero no registrar»; botón desactivado |
