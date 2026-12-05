@@ -59,7 +59,7 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
 - **RN-33 · Patatas y cebollas.** Son dos productos aparte, contados pieza por pieza, cada uno con su QR, su mínimo y su línea en la lista.
 - **RN-34 · Condimentos.** Limón, ajo, perejil, cilantro, hierbabuena, albahaca y guindilla son productos normales, por unidades o paquetes, con su propio mínimo.
 - **RN-35 · Carne.** Es un único producto, «Carne», con un solo QR. Se guarda por paquetes y no se especifica qué carne es (de momento). Al dar entrada a un paquete se indica cuántas raciones da; si su código de barras ya es conocido, la app las pone sola.
-- **RN-36 · Embutido.** Un único producto, «Embutido», con un solo QR. Se guarda por paquetes; como la carne, al dar entrada a un paquete se indican sus raciones, y el mínimo y el ideal van en raciones (D-39).
+- **RN-36 · Embutido.** Un único producto, «Embutido», con un solo QR. Se guarda siempre por paquetes, también en el mínimo, el ideal y la lista; cada paquete cuenta como 1 (D-39).
 - **RN-37 · Queso.** Un único producto, «Queso», con un solo QR. Se guarda por unidades: una cuña y un paquete cuentan igual (1).
 - **RN-37b · Paquete empezado.** Un paquete de carne o de embutido, o una cuña de queso, se resta cuando se acaba, aunque antes se haya usado una parte.
 
@@ -76,7 +76,7 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
   | Verdura | 3 | 10 | raciones |
   | Fruta | 5 | 15 | raciones |
   | Carne | 2 | 6 | raciones |
-  | Embutido | 2 | 8 | raciones |
+  | Embutido | 0 | 2 | paquetes |
   | Queso | 1 | 3 | cuñas o paquetes |
 
 - **RN-43 · Propuesta de fruta y verdura.** La app propone piezas concretas de temporada hasta llegar al óptimo, variadas y empezando por las que más se compran. Se pueden quitar y añadir piezas. La app muestra las raciones previstas y avisa si la propuesta se pasa o se queda corta en más de un 20 % (si faltan 10 raciones, vale entre 8 y 12). Aparece sola al bajar del mínimo y también con el botón «Preparar compra».
