@@ -14,7 +14,7 @@
     this.el = el;
     this.alLeer = alLeer;
     this.activo = false;
-    this.zoom = 2;
+    this.zoom = 1;
     this.zoomReal = false;
     this.lienzo = document.createElement("canvas");
     this.ctx = this.lienzo.getContext("2d", { willReadFrequently: true });

@@ -233,7 +233,7 @@
         '<div class="panel">' +
           '<div class="visor" id="visor"><video id="video" playsinline muted></video><div id="marco" class="marco"></div>' +
             '<button id="activarCamara" class="activar-camara" hidden>Toca para abrir la cámara</button>' +
-            '<div class="zooms"><button data-z="1">1×</button><button data-z="2" class="activo">2×</button><button data-z="3">3×</button></div>' +
+            '<div class="zooms"><button data-z="1" class="activo">1×</button><button data-z="2">2×</button><button data-z="3">3×</button></div>' +
           '</div>' +
           '<p class="enfocado" id="enfocado"></p>' +
           '<div class="cantidad-panel"><button id="menos" aria-label="Menos">‹</button><output id="cantidad">1</output><button id="mas" aria-label="Más">›</button></div>' +
