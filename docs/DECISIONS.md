@@ -26,7 +26,7 @@ Todas las decisiones del proyecto, con su motivo. Las tomó Miquel en las fases 
 | D-18 | Movimientos guardados internamente, sin historial visible | Trazabilidad sin complicar la app | 4 |
 | D-19 | Supabase + GitHub Pages, gratis | Datos propios y exportables; sirve para Mudita (sin Google) y Raspberry | 4 |
 | D-20 | Diseño minimalista: panel = cámara + cantidad + botón −/+; barra Panel, Inventario, Lista, Ajustes | Dibujo de Miquel | 3 |
-| D-21 | No se registra al ver el QR: hay que pulsar el botón central | La hoja tiene muchos QR juntos | 3 |
+| D-21 | ~~No se registra al ver el QR: hay que pulsar el botón central~~ Sustituida por D-41 | La hoja tiene muchos QR juntos | 3 |
 | D-22 | Las entradas se registran de dos formas: con el modo + al escanear, o a mano desde el inventario (botón «+» en cada producto, con cantidad, zona y caducidad opcional). No hay pantalla aparte de entradas | Rápido al escanear y cómodo cuando no hay QR a mano | 3 (revisada el 5/12) |
 | D-23 | Códigos de barras: varios por producto, un código pertenece a un solo producto, se asigna la primera vez; nombre sugerido por Open Food Facts | Escanear productos de marca sin QR | 4 |
 | D-24 | Fruta y verdura: productos propios por unidades o paquetes, con raciones (fruta 150 g, verdura 250 g) y temporada; QR de categoría con cuadrícula (diseño por dispositivo en revisión, ver UX_UI apartado 9) | Un melón no es una cereza | 4 |
@@ -45,6 +45,7 @@ Todas las decisiones del proyecto, con su motivo. Las tomó Miquel en las fases 
 | D-38 | Toda la fruta y verdura se puede registrar por unidades o por paquetes. El stock se guarda tal cual (paquetes y unidades por separado); se resta lo que se pica y, si hay de los dos, la app pregunta. Cada pieza tiene un paquete estándar (tabla en el catálogo) que solo sirve para calcular raciones: mínimo, óptimo y propuesta de la lista | Petición de Miquel (5/12): simplificar | 6 |
 | D-39 | Stock: fruta y verdura en unidades y paquetes; carne y embutido en paquetes. Mínimo, ideal y lista en raciones para fruta y verdura (por categoría) y carne (raciones de cada paquete). El embutido va siempre por paquetes, también en el mínimo, el ideal y la lista (0–2 paquetes) | Petición de Miquel (5/12) | 6 |
 | D-40 | La marca de un código de barras se indica al asignarlo por primera vez (Open Food Facts la sugiere) y se ve y edita solo en la ficha del producto. En el resto de la app nunca sale la marca | Petición de Miquel (5/12) | 6 |
+| D-41 | El escáner registra solo al enfocar un código (sustituye a D-21): el código tiene que estar medio segundo quieto dentro del marco, y no se repite hasta que sale del marco. El botón redondo pasa a cambiar entre − y + | Petición de Miquel (5/12): más cómodo | 6 |
 | D-32 | Siguiente versión: recetas y buscador. Más adelante: notificaciones, historial, consumo de congelados, «tirado», Mudita, Raspberry | Priorización | 1 |
 
 ## Supuestos revisados con Miquel (5/12)

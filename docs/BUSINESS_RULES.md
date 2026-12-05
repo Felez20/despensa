@@ -30,8 +30,8 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
 ## 4. Registrar salidas y entradas (escaneo)
 
 - **RN-15 · Primero la cantidad, después el escaneo.** Antes de escanear se elige el modo (− o +) y la cantidad. Por defecto: modo − y cantidad 1.
-- **RN-16 · No se registra al ver el código.** La cámara solo identifica el QR que está dentro del marco. Se registra al **pulsar el botón central**. Esto evita lecturas accidentales con tantos QR juntos en la hoja.
-- **RN-17 · Se registra al momento.** Al pulsar, el movimiento se guarda sin pantalla de confirmación.
+- **RN-16 · Se registra al enfocar.** La cámara solo identifica el código que está dentro del marco. Cuando lleva medio segundo quieto dentro, se registra solo, sin pulsar nada (D-41). El botón redondo solo cambia entre − y +.
+- **RN-17 · Se registra al momento.** Al enfocar, el movimiento se guarda sin pantalla de confirmación.
 - **RN-18 · Vuelta a lo normal.** Tras cada registro, la cantidad vuelve a 1 y el modo vuelve a −.
 - **RN-19 · Lecturas dobles.** Después de registrar, el QR deja de estar «enfocado»: hay que volver a enfocarlo para registrar otra vez. Además, si llega el mismo código dos veces en menos de 3 segundos (por ejemplo desde un lector físico), la segunda se ignora.
 - **RN-20 · Sin deshacer.** No hay botón de deshacer. Un error se corrige con un **ajuste manual** desde la ficha del producto, que también queda anotado.
