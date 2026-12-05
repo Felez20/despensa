@@ -213,3 +213,4 @@ legend { font-weight: 600; padding: 0 6px; }
 .acciones-cabecera .boton-mas { margin: 0; }
 .ver-sin-stock { display: block; margin: 12px auto 24px; font-size: 15px; }
 .buscador-hoja { width: 100%; font: inherit; font-size: 17px; padding: 11px 12px; border: 1px solid var(--linea); border-radius: 10px; background: #f7f7f8; }
+.filas .fila-cantidad { padding-right: 16px; min-width: 56px; }
