@@ -65,12 +65,14 @@
                                    : cat.objetivo_medida ? "Cuenta para el objetivo de " + esc(cat.nombre) + " (" + (p.raciones_por_unidad || 0) + " rac. por unidad)"
                                    : "Sin mínimo") + '</p>' +
         '<button class="boton-secundario ancho" id="btnLista">Añadir a la lista</button>' +
+        '<h2>Códigos de barras</h2><ul class="lotes" id="codigos"><li class="nota">Cargando…</li></ul>' +
         '<h2>Código QR</h2>' +
         '<div class="qr-ficha">' + qrSvg(p.id) + '<div><strong>' + esc(p.id) + '</strong>' +
         '<p class="nota">Identificador fijo. No cambia aunque renombres el producto.</p></div></div>' +
       '</div>');
 
     c.querySelector("#btnEditar").addEventListener("click", function () { editar(p.id); });
+    pintarCodigos(p, c.querySelector("#codigos"));
     c.querySelectorAll("[data-ajuste]").forEach(function (b) {
       b.addEventListener("click", function () {
         b.disabled = true;
@@ -96,6 +98,46 @@
           });
         });
     });
+  }
+
+  // Códigos de barras del producto. La marca solo se ve y se edita aquí.
+  function pintarCodigos(p, ul) {
+    Datos.codigosDeProducto(p.id).then(function (cods) {
+      if (!cods.length) { ul.innerHTML = '<li class="nota">Ninguno. Se añaden al escanear un código nuevo desde el panel.</li>'; return; }
+      ul.innerHTML = cods.map(function (k) {
+        return '<li class="lote"><div><strong>' + esc(k.marca || "Sin marca") + '</strong><span>' + esc(k.codigo) +
+          ' · cada escaneo suma ' + k.suma_por_escaneo + (k.raciones ? ' · ' + k.raciones + ' rac.' : "") + '</span></div>' +
+          '<button class="boton-texto" data-cod="' + esc(k.codigo) + '">Editar</button></li>';
+      }).join("");
+      ul.querySelectorAll("[data-cod]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          editarCodigo(p, cods.find(function (k) { return k.codigo === b.dataset.cod; }), ul);
+        });
+      });
+    }).catch(function (e) { ul.innerHTML = '<li class="error">' + esc(U.mensajeError(e)) + '</li>'; });
+  }
+
+  function editarCodigo(p, k, ul) {
+    U.abrirHoja('<h2>Código ' + esc(k.codigo) + '</h2>' +
+      '<label class="campo">Marca<input id="m" value="' + esc(k.marca || "") + '"></label>' +
+      '<label class="campo">Cada escaneo suma<input id="s" type="number" inputmode="numeric" min="1" value="' + k.suma_por_escaneo + '"></label>' +
+      (App.esCarne(p) ? '<label class="campo">Raciones del paquete (opcional)<input id="r" type="number" inputmode="numeric" min="1" value="' + (k.raciones || "") + '"></label>' : "") +
+      '<p class="error"></p><div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
+      '<button class="boton-principal" id="ok">Guardar</button></div>' +
+      '<button class="boton-peligro ancho" id="quitar">Quitar este código</button>', function (h) {
+        h.querySelector("#ok").addEventListener("click", function () {
+          var cambios = { marca: h.querySelector("#m").value.trim() || null,
+                          suma_por_escaneo: Math.max(1, Math.round(Number(h.querySelector("#s").value) || 1)) };
+          var r = h.querySelector("#r");
+          if (r) cambios.raciones = Math.round(Number(r.value)) || null;
+          Datos.editarCodigo(k.codigo, cambios).then(function () { U.cerrarHoja(); pintarCodigos(p, ul); })
+            .catch(function (e) { h.querySelector(".error").textContent = U.mensajeError(e); });
+        });
+        h.querySelector("#quitar").addEventListener("click", function () {
+          Datos.quitarCodigo(k.codigo).then(function () { U.cerrarHoja(); U.aviso("Código quitado"); pintarCodigos(p, ul); })
+            .catch(function (e) { h.querySelector(".error").textContent = U.mensajeError(e); });
+        });
+      });
   }
 
   function congelar(p) {

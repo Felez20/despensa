@@ -95,6 +95,32 @@
       return sb.from("codigos_barras").select("*").eq("codigo", codigo).maybeSingle().then(comprobar);
     },
 
+    codigosDeProducto: function (id) {
+      return sb.from("codigos_barras").select("*").eq("producto_id", id).order("codigo").then(comprobar);
+    },
+    editarCodigo: function (codigo, cambios) {
+      return sb.from("codigos_barras").update(cambios).eq("codigo", codigo).select().single().then(comprobar);
+    },
+    quitarCodigo: function (codigo) {
+      return sb.from("codigos_barras").delete().eq("codigo", codigo).then(comprobar);
+    },
+    guardarCodigo: function (c) {
+      return sb.from("codigos_barras").insert(c).select().single().then(comprobar);
+    },
+    // Nombre sugerido por Open Food Facts. Solo se envía el número del código.
+    buscarOpenFoodFacts: function (codigo) {
+      var ctl = new AbortController();
+      setTimeout(function () { ctl.abort(); }, 5000);
+      return fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(codigo) +
+                   ".json?fields=product_name,product_name_es,brands", { signal: ctl.signal })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.product) return null;
+          return { nombre: j.product.product_name_es || j.product.product_name || "", marca: (j.product.brands || "").split(",")[0].trim() };
+        })
+        .catch(function () { return null; });
+    },
+
     // ---------- Lista ----------
     anadirALista: function (producto, cantidad, texto) {
       return rpc("anadir_a_lista", { p_producto: producto || null, p_texto: texto || null, p_cantidad: cantidad || null });

@@ -1,0 +1,102 @@
+// Código de barras nuevo (T-13, RN-48 a RN-50): la primera vez se asigna a un producto
+// (o se crea uno) y se indica cuánto suma cada escaneo. Open Food Facts sugiere el nombre.
+(function () {
+  "use strict";
+  var E = App.estado, esc = U.esc;
+
+  // alTerminar(producto, codigoGuardado) se llama tras guardar.
+  function abrir(codigo, alTerminar) {
+    var elegido = null, sugerencia = null, suma = 1;
+    var h = U.abrirHoja(
+      '<h2>Código nuevo</h2><p class="gris">' + esc(codigo) + '</p>' +
+      '<p id="off" class="nota">Buscando el nombre en Open Food Facts…</p>' +
+      '<label class="campo">¿Qué producto es?<input type="search" id="buscaProd" placeholder="Buscar en el inventario" autocomplete="off"></label>' +
+      '<div class="segmentos vertical" id="resultados"></div>' +
+      '<button type="button" class="boton-texto" id="crearNuevo">+ Crear un producto nuevo</button>' +
+      '<div id="nuevo" hidden>' +
+        '<label class="campo">Nombre del producto (general, sin marca)<input id="nNombre"></label>' +
+        '<label class="campo">Categoría<select id="nCat">' + E.categorias.map(function (c) { return '<option value="' + c.id + '">' + esc(c.nombre) + '</option>'; }).join("") + '</select></label>' +
+        '<label class="campo">Ubicación<select id="nUbi">' + E.ubicaciones.map(function (u) { return '<option value="' + u.id + '">' + esc(u.nombre) + '</option>'; }).join("") + '</select></label>' +
+      '</div>' +
+      '<label class="campo">Marca<input id="marca" placeholder="Por ejemplo, Hacendado"></label>' +
+      '<div class="campo">Cada escaneo suma<div class="segmentos" id="sumas">' +
+        '<button type="button" data-s="1" class="activo">1</button><button type="button" data-s="6">6 (pack)</button><button type="button" data-s="otro">Otro</button></div></div>' +
+      '<label class="campo" id="campoOtro" hidden>¿Cuántos?<input id="otro" type="number" inputmode="numeric" min="1" value="2"></label>' +
+      '<p class="error" id="err"></p>' +
+      '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
+      '<button class="boton-principal" id="guardar">Guardar</button></div>');
+
+    function pintarResultados() {
+      var t = h.querySelector("#buscaProd").value.trim().toLowerCase();
+      var lista = E.productos.filter(function (p) { return !t || p.nombre.toLowerCase().indexOf(t) >= 0; }).slice(0, 6);
+      h.querySelector("#resultados").innerHTML = lista.map(function (p) {
+        return '<button type="button" data-p="' + esc(p.id) + '" class="' + (elegido && elegido.id === p.id ? "activo" : "") + '">' + esc(p.nombre) + '</button>';
+      }).join("");
+    }
+    h.querySelector("#buscaProd").addEventListener("input", pintarResultados);
+    h.querySelector("#resultados").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-p]");
+      if (!b) return;
+      elegido = E.productos.find(function (p) { return p.id === b.dataset.p; });
+      h.querySelector("#nuevo").hidden = true;
+      pintarResultados();
+    });
+    h.querySelector("#crearNuevo").addEventListener("click", function () {
+      elegido = null;
+      h.querySelector("#nuevo").hidden = false;
+      if (sugerencia && !h.querySelector("#nNombre").value) h.querySelector("#nNombre").value = sugerencia.nombre;
+      pintarResultados();
+    });
+    h.querySelectorAll("[data-s]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        suma = b.dataset.s;
+        h.querySelectorAll("[data-s]").forEach(function (x) { x.classList.toggle("activo", x === b); });
+        h.querySelector("#campoOtro").hidden = suma !== "otro";
+      });
+    });
+    pintarResultados();
+
+    Datos.buscarOpenFoodFacts(codigo).then(function (s) {
+      var off = h.querySelector("#off");
+      if (!off) return;
+      sugerencia = s;
+      if (!s || !(s.nombre || s.marca)) { off.textContent = "Open Food Facts no conoce este código."; return; }
+      off.textContent = "Open Food Facts: " + (s.nombre || "sin nombre");
+      if (s.marca && !h.querySelector("#marca").value) h.querySelector("#marca").value = s.marca;
+      // Sugiere un producto del inventario cuyo nombre aparezca en el de Open Food Facts.
+      var nom = (s.nombre || "").toLowerCase();
+      var parecido = E.productos.find(function (p) { return nom && nom.indexOf(p.nombre.toLowerCase()) >= 0; });
+      if (parecido && !elegido) { elegido = parecido; pintarResultados(); }
+    });
+
+    h.querySelector("#guardar").addEventListener("click", function () {
+      var err = h.querySelector("#err"), boton = this;
+      var n = suma === "otro" ? Math.max(1, Math.round(Number(h.querySelector("#otro").value) || 1)) : Number(suma);
+      // La marca solo se ve aquí y en la ficha del producto.
+      var marca = h.querySelector("#marca").value.trim() || null;
+      var paso;
+      if (elegido) {
+        paso = Promise.resolve(elegido);
+      } else if (!h.querySelector("#nuevo").hidden) {
+        var nombre = h.querySelector("#nNombre").value.trim();
+        if (!nombre) { err.textContent = "Escribe el nombre del producto."; return; }
+        paso = Datos.crearProducto({ nombre: nombre, categoria_id: Number(h.querySelector("#nCat").value),
+                                     ubicacion_id: Number(h.querySelector("#nUbi").value), cuenta_por: "unidades" });
+      } else { err.textContent = "Elige un producto o crea uno nuevo."; return; }
+      boton.disabled = true;
+      paso.then(function (prod) {
+        return Datos.guardarCodigo({ codigo: codigo, producto_id: prod.id, marca: marca, suma_por_escaneo: n })
+          .then(function (cb) { return App.recargar().then(function () { return [prod, cb]; }); });
+      }).then(function (r) {
+        U.cerrarHoja();
+        var prod = E.productos.find(function (p) { return p.id === r[0].id; }) || r[0];
+        alTerminar(prod, r[1]);
+      }).catch(function (e) {
+        boton.disabled = false;
+        err.textContent = /duplicate|unique/i.test(e.message) ? "Este código ya está asignado a otro producto." : U.mensajeError(e);
+      });
+    });
+  }
+
+  App.codigoNuevo = abrir;
+})();

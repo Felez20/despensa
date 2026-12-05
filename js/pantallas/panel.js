@@ -53,7 +53,7 @@
     var marco = $("#marco"), nombre = $("#enfocado");
     marco.classList.toggle("visto", !!enfocado);
     if (!enfocado) { nombre.textContent = ""; actualizarBoton(); return; }
-    var t = enfocado.tipo === "producto" ? enfocado.producto.nombre + (enfocado.codigo && enfocado.codigo.marca ? " · " + enfocado.codigo.marca : "")
+    var t = enfocado.tipo === "producto" ? enfocado.producto.nombre
           : enfocado.tipo === "categoria" ? (enfocado.categoria ? enfocado.categoria.nombre : enfocado.texto)
           : enfocado.tipo === "codigo_nuevo" ? "Código de barras nuevo"
           : "Código desconocido";
@@ -102,7 +102,11 @@
       return;
     }
     if (e.tipo === "codigo_nuevo") {
-      U.aviso("Asignar códigos de barras nuevos llegará en el siguiente paso.");
+      // Se asigna una vez y se registra con el modo y la cantidad elegidos (RN-50).
+      App.codigoNuevo(e.texto, function (prod, cb) {
+        enfocado = { texto: e.texto, tipo: "producto", producto: prod, codigo: cb };
+        pulsar();
+      });
       return;
     }
     if (e.tipo !== "producto") { U.aviso("Este código no es de la despensa."); return; }
