@@ -45,10 +45,10 @@ Ordenadas por dependencias. Cada bloque termina con algo que se puede probar.
 
 | Tarea | Qué | Depende de |
 |---|---|---|
-| T-05 | Inventario: lista, buscador y filtro por ubicación | T-01, T-03 |
-| T-06 | Alta y edición de producto; desactivar | T-05 |
-| T-07 | Ficha: stock fresco y congelado, ajuste manual, congelar | T-02, T-06 |
-| T-08 | Ajustes: categorías, ubicaciones y objetivos | T-05 |
+| T-05 ✅ | Inventario: lista, buscador y filtro por ubicación | T-01, T-03 |
+| T-06 ✅ | Alta y edición de producto; desactivar | T-05 |
+| T-07 ✅ | Ficha: stock fresco y congelado, ajuste manual, congelar | T-02, T-06 |
+| T-08 ✅ | Ajustes: categorías, ubicaciones y objetivos | T-05 |
 | T-09 | Importación desde la plantilla, con el catálogo de fruta y verdura | T-06, P-05 |
 
 ### Bloque C · Escaneo
