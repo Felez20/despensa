@@ -123,6 +123,105 @@ Verdura que no llega a una ración por pieza, manojo o bolsa:
 | Tomate cherry suelto | 15 g | 17 | todo el año |
 | Pimiento de Padrón suelto | 8 g | 30 | may–oct |
 
+## Unidad y paquete (D-38, 5/12)
+
+Todas las frutas y verduras se pueden registrar **por unidades o por paquetes**. Cada pieza tiene **una sola unidad y un solo paquete estándar**, elegidos por Claude. El stock se guarda siempre en unidades: un paquete suma sus unidades. Las raciones se calculan con «raciones por unidad». Cuando no existe un paquete habitual (una sandía, una lechuga), el paquete es igual que la unidad. Las versiones «sueltas» de las tablas de arriba desaparecen: la unidad ya es la pieza suelta y el paquete, la bandeja o el manojo.
+
+Esta tabla manda sobre las de arriba para la app. Se puede cambiar cada valor en la ficha del producto.
+
+### Fruta (ración de 150 g)
+
+| Pieza | Unidad | Raciones por unidad | Paquete estándar | Unidades por paquete |
+|---|---|---|---|---|
+| Sandía | pieza (5 kg) | 20 | igual que la unidad | 1 |
+| Melón piel de sapo | pieza (2 kg) | 8 | igual que la unidad | 1 |
+| Piña | pieza (1,5 kg) | 5 | igual que la unidad | 1 |
+| Melón cantalupo o galia | pieza (1 kg) | 4 | igual que la unidad | 1 |
+| Uvas | racimo (500 g) | 3 | igual que la unidad | 1 |
+| Fresas o fresones | fresa | 0,12 | bandeja de 500 g | 25 |
+| Chirimoya | pieza | 2 | bandeja | 4 |
+| Mango (de Málaga) | pieza | 2 | bandeja | 2 |
+| Pomelo | pieza | 2 | malla | 4 |
+| Membrillo | pieza | 2 | bandeja | 4 |
+| Granada | pieza | 1 | malla | 4 |
+| Manzana | pieza | 1 | bolsa de 1 kg | 6 |
+| Pera | pieza | 1 | bolsa de 1 kg | 6 |
+| Naranja | pieza | 1 | malla de 2 kg | 10 |
+| Melocotón | pieza | 1 | bandeja de 1 kg | 6 |
+| Caqui | pieza | 1 | bandeja | 4 |
+| Nectarina | pieza | 1 | bandeja de 1 kg | 7 |
+| Aguacate | pieza | 1 | malla | 4 |
+| Paraguayo | pieza | 1 | bandeja de 1 kg | 8 |
+| Plátano de Canarias | pieza | 1 | bolsa de 1 kg | 7 |
+| Frambuesas | tarrina (125 g) | 1 | igual que la unidad | 1 |
+| Moras | tarrina (125 g) | 1 | igual que la unidad | 1 |
+| Arándanos | tarrina (125 g) | 1 | igual que la unidad | 1 |
+| Grosellas | tarrina (125 g) | 1 | igual que la unidad | 1 |
+| Kiwi | pieza | 0,5 | bandeja de 500 g | 6 |
+| Mandarina o clementina | pieza | 0,5 | malla de 1 kg | 12 |
+| Higo chumbo | pieza | 0,5 | bandeja | 6 |
+| Ciruela | pieza | 0,333 | bandeja de 500 g | 10 |
+| Higo | pieza | 0,333 | bandeja de 500 g | 10 |
+| Breva | pieza | 0,333 | bandeja de 500 g | 8 |
+| Albaricoque | pieza | 0,25 | bandeja de 500 g | 12 |
+| Níspero | pieza | 0,25 | bandeja de 500 g | 12 |
+| Cereza | cereza | 0,05 | bandeja de 500 g | 60 |
+
+### Verdura (ración de 250 g)
+
+| Pieza | Unidad | Raciones por unidad | Paquete estándar | Unidades por paquete |
+|---|---|---|---|---|
+| Calabaza | pieza (2 kg) | 6 | igual que la unidad | 1 |
+| Col o repollo | pieza (1,5 kg) | 5 | igual que la unidad | 1 |
+| Coliflor | pieza (1,2 kg) | 3 | igual que la unidad | 1 |
+| Lombarda | pieza (1 kg) | 3 | igual que la unidad | 1 |
+| Acelgas | manojo (700 g) | 2 | igual que la unidad | 1 |
+| Cardo | pieza (1 kg) | 2 | igual que la unidad | 1 |
+| Lechuga iceberg | pieza | 2 | igual que la unidad | 1 |
+| Judías verdes | bolsa (500 g) | 2 | igual que la unidad | 1 |
+| Coles de Bruselas | col | 0,06 | bandeja de 500 g | 30 |
+| Espinacas | bolsa (300 g) | 1 | igual que la unidad | 1 |
+| Borraja | manojo (500 g) | 2 | igual que la unidad | 1 |
+| Grelos o berza | manojo (500 g) | 2 | igual que la unidad | 1 |
+| Romanesco | pieza | 2 | igual que la unidad | 1 |
+| Apio | pieza | 2 | igual que la unidad | 1 |
+| Calçots | calçot | 0,08 | manojo de 25 | 25 |
+| Brócoli | pieza | 1 | bandeja | 2 |
+| Lechuga romana | pieza | 1 | igual que la unidad | 1 |
+| Escarola | pieza | 1 | igual que la unidad | 1 |
+| Espárragos blancos frescos | espárrago | 0,1 | manojo de 500 g | 12 |
+| Berenjena | pieza | 1 | bandeja | 2 |
+| Calabacín | pieza | 1 | bandeja | 3 |
+| Pepino | pieza | 1 | bandeja | 3 |
+| Boniato | pieza | 1 | bolsa de 1 kg | 3 |
+| Lechuga hoja de roble | pieza | 1 | igual que la unidad | 1 |
+| Champiñones | champiñón | 0,077 | bandeja de 250 g | 13 |
+| Setas | bandeja (250 g) | 1 | igual que la unidad | 1 |
+| Tomate cherry | tomate | 0,059 | bandeja de 250 g | 17 |
+| Pimientos de Padrón | pimiento | 0,033 | bolsa de 250 g | 30 |
+| Pimiento rojo | pieza | 1 | bandeja | 3 |
+| Guisantes frescos | bolsa (500 g con vaina) | 1 | igual que la unidad | 1 |
+| Hinojo | pieza | 1 | igual que la unidad | 1 |
+| Nabo | pieza | 0,5 | bandeja | 4 |
+| Tomate (pera, rama, raf, corazón de buey) | pieza | 0,5 | bandeja de 1 kg | 6 |
+| Espárragos trigueros | manojo (170 g) | 0,5 | igual que la unidad | 1 |
+| Habas frescas | bolsa (500 g con vaina) | 0,5 | igual que la unidad | 1 |
+| Maíz | mazorca | 0,5 | bandeja | 2 |
+| Remolacha | pieza | 0,5 | bandeja | 4 |
+| Ensalada de brotes | bolsa (150 g) | 0,5 | igual que la unidad | 1 |
+| Rábanos | rábano | 0,077 | manojo | 7 |
+| Ajos tiernos | manojo (150 g) | 0,5 | igual que la unidad | 1 |
+| Chirivía | pieza | 0,5 | bandeja | 4 |
+| Pimiento verde italiano | pieza | 0,5 | bandeja | 4 |
+| Canónigos | bolsa (125 g) | 0,5 | igual que la unidad | 1 |
+| Endibia | pieza | 0,333 | bandeja | 3 |
+| Puerro | pieza | 0,333 | bandeja | 3 |
+| Cogollo de lechuga | pieza | 0,333 | bolsa | 2 |
+| Zanahoria | pieza | 0,333 | bolsa de 1 kg | 10 |
+| Cebolleta | pieza | 0,25 | manojo | 3 |
+| Rúcula | bolsa (75 g) | 0,25 | igual que la unidad | 1 |
+| Alcachofa | pieza | 0,2 | malla de 1 kg | 6 |
+
 ## Grupos de la cuadrícula (propuesta en revisión)
 
 En la cuadrícula, las piezas se ordenan por grupos de 10 como máximo. Solo salen los grupos que tienen algo en casa (o, en modo +, algo de temporada).

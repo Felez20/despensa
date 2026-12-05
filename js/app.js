@@ -26,6 +26,11 @@
       });
     },
 
+    esRaciones: function (p) {
+      var c = App.estado.categorias.find(function (x) { return x.id === p.categoria_id; });
+      return !!c && c.objetivo_medida === "raciones";
+    },
+
     esCarne: function (p) {
       var c = App.estado.categorias.find(function (x) { return x.id === p.categoria_id; });
       return !!c && /^carne$/i.test(c.nombre);

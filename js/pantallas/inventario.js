@@ -51,8 +51,12 @@
     var p = E.productos.find(function (x) { return x.id === id; });
     var esCarne = App.esCarne(p);
     var congeladoPorDefecto = /congel/i.test(nombreUbicacion(p.ubicacion_id));
+    // Fruta y verdura: por unidades o por paquetes (D-38). Un paquete suma sus unidades.
+    var porPaquete = App.esRaciones(p) && (p.unidades_por_paquete || 1) > 1;
     U.abrirHoja(
       '<h2>Añadir · ' + esc(p.nombre) + '</h2>' +
+      (porPaquete ? '<div class="segmentos" id="forma"><button type="button" data-forma="1" class="activo">Unidades</button>' +
+        '<button type="button" data-forma="' + p.unidades_por_paquete + '">Paquetes de ' + p.unidades_por_paquete + '</button></div>' : "") +
       '<label class="campo">Cantidad' + (p.admite_cuartos ? " (en cuartos: 4 = una entera)" : "") + U.contador(p.admite_cuartos ? 4 : 1) + '</label>' +
       '<div class="segmentos" role="radiogroup">' +
         '<button type="button" data-zona="fresco" class="' + (congeladoPorDefecto ? "" : "activo") + '">Nevera / despensa</button>' +
@@ -65,6 +69,13 @@
       function (h) {
         U.activarContadores(h);
         var zona = congeladoPorDefecto ? "congelado" : "fresco";
+        var factor = 1;
+        h.querySelectorAll("[data-forma]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            factor = Number(b.dataset.forma);
+            h.querySelectorAll("[data-forma]").forEach(function (x) { x.classList.toggle("activo", x === b); });
+          });
+        });
         function verCad() { h.querySelector(".campo-caducidad").hidden = zona !== "fresco"; }
         verCad();
         h.querySelectorAll("[data-zona]").forEach(function (b) {
@@ -76,7 +87,7 @@
         });
         h.querySelector("#btnAnadir").addEventListener("click", function () {
           var contadores = h.querySelectorAll(".contador output");
-          var n = Number(contadores[0].textContent);
+          var n = Number(contadores[0].textContent) * factor;
           this.disabled = true;
           Datos.registrar({
             producto: id, tipo: "compra", cantidad: n, zona: zona,

@@ -148,9 +148,9 @@
         '<label class="campo">Nombre<input id="f_nombre" required value="' + esc(p.nombre || "") + '"></label>' +
         '<label class="campo">Categoría<select id="f_cat">' + opts(E.categorias, p.categoria_id) + '</select></label>' +
         '<label class="campo">Ubicación<select id="f_ubi">' + opts(E.ubicaciones, p.ubicacion_id) + '</select></label>' +
-        '<div class="campo">Se cuenta por<div class="segmentos">' +
+        '<div class="campo" id="campoCuenta">Se cuenta por<div class="segmentos">' +
           '<button type="button" data-cuenta="unidades">Unidades</button><button type="button" data-cuenta="paquetes">Paquetes</button></div></div>' +
-        '<label class="campo">Unidades por paquete (opcional)<input id="f_upp" type="number" inputmode="numeric" min="1" value="' + (p.unidades_por_paquete || "") + '"></label>' +
+        '<label class="campo" id="lblUpp">Unidades por paquete (opcional)<input id="f_upp" type="number" inputmode="numeric" min="1" value="' + (p.unidades_por_paquete || "") + '"></label>' +
         (nuevo ? '<label class="campo">Stock inicial<input id="f_stock" type="number" inputmode="numeric" min="0" value="0"></label>' : "") +
         '<div class="fila-campos">' +
           '<label class="campo">Mínimo<input id="f_min" type="number" inputmode="numeric" min="0" value="' + (p.minimo != null ? p.minimo : "") + '"></label>' +
@@ -182,7 +182,10 @@
     });
     function verRaciones() {
       var cat = porId(E.categorias, Number(c.querySelector("#f_cat").value));
-      c.querySelector(".solo-raciones").hidden = cat.objetivo_medida !== "raciones";
+      var r = cat.objetivo_medida === "raciones";
+      c.querySelector(".solo-raciones").hidden = !r;
+      c.querySelector("#campoCuenta").hidden = r;   // fruta y verdura: unidades y paquetes (D-38)
+      c.querySelector("#lblUpp").firstChild.textContent = r ? "Unidades por paquete estándar" : "Unidades por paquete (opcional)";
     }
     c.querySelector("#f_cat").addEventListener("change", verRaciones);
     verRaciones();
@@ -200,7 +203,7 @@
       var esRaciones = porId(E.categorias, catId).objetivo_medida === "raciones";
       var datos = {
         nombre: nombre, categoria_id: catId, ubicacion_id: Number(c.querySelector("#f_ubi").value),
-        cuenta_por: cuenta, unidades_por_paquete: entero("#f_upp") || null,
+        cuenta_por: esRaciones ? "unidades" : cuenta, unidades_por_paquete: entero("#f_upp") || null,
         minimo: entero("#f_min"), ideal: entero("#f_ideal"),
         raciones_por_unidad: esRaciones ? (Number(c.querySelector("#f_rac").value) || null) : null,
         grupo: esRaciones ? (c.querySelector("#f_grupo").value.trim() || null) : null,
