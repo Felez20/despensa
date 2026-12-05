@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Despensa">
 <meta name="theme-color" content="#ffffff">
 <title>Despensa</title>
@@ -33,22 +34,12 @@
       <header class="cabecera"><h1>Despensa</h1><span id="avisoCaducidad" class="caducidad">Caducidad</span></header>
       <div class="vacio">Aquí irá el escáner.<br><a href="prueba-camara/">Abrir la prueba de cámara</a></div>
     </section>
-    <section id="inventario" class="seccion" hidden>
-      <header class="cabecera"><h1>Inventario</h1></header>
-      <div class="vacio">Aquí irá la lista de productos.</div>
-    </section>
+    <section id="inventario" class="seccion" hidden></section>
     <section id="lista" class="seccion" hidden>
       <header class="cabecera"><h1>Lista de la compra</h1></header>
       <div class="vacio">Aquí irá la lista de la compra.</div>
     </section>
-    <section id="ajustes" class="seccion" hidden>
-      <header class="cabecera"><h1>Ajustes</h1></header>
-      <div class="bloque">
-        <p>Has entrado como <strong id="usuarioActual"></strong>.</p>
-        <p id="estadoConexion" class="gris">Comprobando la conexión…</p>
-        <button id="btnSalir" class="boton-secundario">Cerrar sesión</button>
-      </div>
-    </section>
+    <section id="ajustes" class="seccion" hidden></section>
   </main>
 
   <nav class="barra" aria-label="Secciones">
@@ -61,7 +52,12 @@
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>
+<script src="js/vendor/qrcode-generator.js"></script>
 <script src="js/datos.js"></script>
+<script src="js/util.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pantallas/inventario.js"></script>
+<script src="js/pantallas/ficha.js"></script>
+<script src="js/pantallas/ajustes.js"></script>
 </body>
 </html>

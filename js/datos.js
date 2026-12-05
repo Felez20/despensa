@@ -12,8 +12,26 @@
     return res.data;
   }
 
+  // Nombre del dispositivo para los movimientos («iPhone», «iPad», «Mac»).
+  function dispositivo() {
+    var d = localStorage.getItem("despensa.dispositivo");
+    if (d) return d;
+    var ua = navigator.userAgent;
+    if (/iPhone/.test(ua)) d = "iPhone";
+    else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) d = "iPad";
+    else if (/Macintosh/.test(ua)) d = "Mac";
+    else d = "Navegador";
+    return d;
+  }
+
+  function rpc(nombre, args) {
+    return sb.rpc(nombre, args).then(comprobar);
+  }
+
   window.Datos = {
-    // Cuentas
+    dispositivo: dispositivo,
+
+    // ---------- Cuentas ----------
     sesion: function () {
       return sb.auth.getSession().then(function (r) { return r.data.session; });
     },
@@ -25,9 +43,59 @@
       sb.auth.onAuthStateChange(function (_evento, sesion) { fn(sesion); });
     },
 
-    // Consultas
+    // ---------- Configuración ----------
     categorias: function () {
-      return sb.from("categorias").select("*").order("orden").then(comprobar);
+      return sb.from("categorias").select("*").order("orden").order("nombre").then(comprobar);
+    },
+    ubicaciones: function () {
+      return sb.from("ubicaciones").select("*").order("orden").order("nombre").then(comprobar);
+    },
+    guardarCategoria: function (c) {
+      var q = c.id ? sb.from("categorias").update(c).eq("id", c.id) : sb.from("categorias").insert(c);
+      return q.select().single().then(comprobar);
+    },
+    guardarUbicacion: function (u) {
+      var q = u.id ? sb.from("ubicaciones").update(u).eq("id", u.id) : sb.from("ubicaciones").insert(u);
+      return q.select().single().then(comprobar);
+    },
+
+    // ---------- Productos ----------
+    // Productos con sus lotes. Por defecto, solo los activos.
+    productos: function (incluirInactivos) {
+      var q = sb.from("productos").select("*, existencias(*)").order("nombre");
+      if (!incluirInactivos) q = q.eq("activo", true);
+      return q.then(comprobar);
+    },
+    producto: function (id) {
+      return sb.from("productos").select("*, existencias(*)").eq("id", id).single().then(comprobar);
+    },
+    crearProducto: function (p) {
+      return sb.from("productos").insert(p).select().single().then(comprobar);
+    },
+    editarProducto: function (id, cambios) {
+      return sb.from("productos").update(cambios).eq("id", id).select().single().then(comprobar);
+    },
+
+    // ---------- Movimientos (siempre por las funciones de la base de datos) ----------
+    // o: { producto, tipo, cantidad, zona, lote, caducidad, raciones, origen, codigo }
+    registrar: function (o) {
+      return rpc("registrar_movimiento", {
+        p_producto: o.producto, p_tipo: o.tipo, p_cantidad: o.cantidad,
+        p_zona: o.zona || null, p_lote: o.lote || null, p_caducidad: o.caducidad || null,
+        p_raciones: o.raciones || null, p_origen: o.origen || "qr", p_codigo: o.codigo || null,
+        p_dispositivo: dispositivo()
+      });
+    },
+    congelar: function (producto, cantidad, lote) {
+      return rpc("congelar", { p_producto: producto, p_cantidad: cantidad, p_lote: lote || null, p_dispositivo: dispositivo() });
+    },
+
+    // ---------- Lista ----------
+    anadirALista: function (producto, cantidad, texto) {
+      return rpc("anadir_a_lista", { p_producto: producto || null, p_texto: texto || null, p_cantidad: cantidad || null });
+    },
+    lineasPendientes: function () {
+      return sb.from("lista_compra").select("*").eq("estado", "pendiente").then(comprobar);
     }
   };
 })();

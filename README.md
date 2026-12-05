@@ -8,7 +8,7 @@ Este repositorio solo contiene código. Nunca datos ni claves secretas.
 
 ## Estado
 
-- App (T-03): entrar con contraseña y barra de secciones; pantallas vacías.
+- App: entrar (T-03), inventario (T-05), alta y edición (T-06), ficha con ajustes y congelar (T-07), ajustes de ubicaciones y categorías (T-08).
 - `prueba-camara/`: prueba de lectura de QR de 2 cm y códigos EAN en el iPhone (tarea T-00).
 
 ## Librerías incluidas (`js/vendor/`)

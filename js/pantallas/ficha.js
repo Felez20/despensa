@@ -1,0 +1,243 @@
+// Ficha de producto (T-07) y alta / edición (T-06).
+// Se muestran a pantalla completa por encima de la sección actual.
+(function () {
+  "use strict";
+  var E = App.estado, esc = U.esc;
+  var capa;
+  var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+  function abrirCapa(html) {
+    cerrarCapa();
+    capa = document.createElement("div");
+    capa.className = "capa";
+    capa.innerHTML = html;
+    document.body.appendChild(capa);
+    capa.querySelectorAll("[data-volver]").forEach(function (b) { b.addEventListener("click", cerrarCapa); });
+    return capa;
+  }
+  function cerrarCapa() { if (capa) capa.remove(); capa = null; }
+
+  function porId(lista, id) { return lista.find(function (x) { return x.id === id; }) || {}; }
+
+  function qrSvg(texto) {
+    var qr = qrcode(0, "M");
+    qr.addData(texto); qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+  }
+
+  // ---------- Ficha ----------
+  function abrir(id) {
+    var p = porId(E.productos, id);
+    if (!p.id) return;
+    var s = U.stock(p), cat = porId(E.categorias, p.categoria_id), ubi = porId(E.ubicaciones, p.ubicacion_id);
+    var lotes = (p.existencias || []).slice().sort(function (a, b) {
+      return (a.zona === "fresco" ? 0 : 1) - (b.zona === "fresco" ? 0 : 1) || String(a.caducidad || "9").localeCompare(String(b.caducidad || "9"));
+    });
+    var htmlLotes = lotes.map(function (e) {
+      var info = e.zona === "fresco"
+        ? (e.caducidad ? "Caduca el " + U.fecha(e.caducidad) : "Sin fecha de caducidad")
+        : "Congelado el " + U.fecha(e.fecha_congelacion);
+      if (e.raciones_por_paquete) info += " · " + e.raciones_por_paquete + " rac./paquete";
+      var aviso = e.zona === "fresco" && e.caducidad && U.diasHasta(e.caducidad) <= 3 ? " rojo" : "";
+      return '<li class="lote' + aviso + '"><div><strong>' + (e.zona === "fresco" ? "Fresco" : "Congelado") + ' · ' +
+        U.cantidad(p, e.cantidad) + '</strong><span>' + esc(info) + '</span></div>' +
+        '<div class="ajuste"><button data-ajuste="-1" data-lote="' + e.id + '" aria-label="Quitar uno">−</button>' +
+        '<button data-ajuste="1" data-lote="' + e.id + '" aria-label="Añadir uno">+</button></div></li>';
+    }).join("") || '<li class="vacio">No hay existencias.</li>';
+
+    var medida = App.esCarne(p) ? " raciones" : "";
+    var c = abrirCapa(
+      '<header class="cabecera"><button class="boton-texto" data-volver>‹ Volver</button>' +
+      '<button class="boton-texto" id="btnEditar">Editar</button></header>' +
+      '<div class="ficha">' +
+        '<h1>' + esc(p.nombre) + '</h1>' +
+        '<p class="gris">' + esc(cat.nombre) + ' · ' + esc(ubi.nombre) + '</p>' +
+        '<p class="stock-grande">' + U.cantidad(p, s.total) + '<small> ' + (p.cuenta_por === "paquetes" ? "paquetes" : "unidades") + '</small></p>' +
+        (App.esCarne(p) ? '<p class="gris">' + s.medida + ' raciones en total</p>' : "") +
+        '<h2>Existencias</h2><ul class="lotes">' + htmlLotes + '</ul>' +
+        '<p class="nota">Los botones − y + corrigen errores (ajuste manual). Para registrar una compra usa el + del inventario o el escáner.</p>' +
+        (s.fresco ? '<button class="boton-secundario ancho" id="btnCongelar">Congelar</button>' : "") +
+        '<h2>Reposición</h2>' +
+        '<p>' + (p.minimo != null ? "Mínimo " + p.minimo + medida + " · ideal " + (p.ideal != null ? p.ideal : "—") + medida
+                                   : cat.objetivo_medida ? "Cuenta para el objetivo de " + esc(cat.nombre) + " (" + (p.raciones_por_unidad || 0) + " rac. por unidad)"
+                                   : "Sin mínimo") + '</p>' +
+        '<button class="boton-secundario ancho" id="btnLista">Añadir a la lista</button>' +
+        '<h2>Código QR</h2>' +
+        '<div class="qr-ficha">' + qrSvg(p.id) + '<div><strong>' + esc(p.id) + '</strong>' +
+        '<p class="nota">Identificador fijo. No cambia aunque renombres el producto.</p></div></div>' +
+      '</div>');
+
+    c.querySelector("#btnEditar").addEventListener("click", function () { editar(p.id); });
+    c.querySelectorAll("[data-ajuste]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        Datos.registrar({ producto: p.id, tipo: "ajuste", cantidad: Number(b.dataset.ajuste), lote: Number(b.dataset.lote), origen: "ficha" })
+          .then(function () { return App.recargar(); })
+          .then(function () { abrir(p.id); })
+          .catch(function (e) { U.aviso(U.mensajeError(e)); b.disabled = false; });
+      });
+    });
+    var bc = c.querySelector("#btnCongelar");
+    if (bc) bc.addEventListener("click", function () { congelar(p); });
+    c.querySelector("#btnLista").addEventListener("click", function () {
+      var porDefecto = p.ideal != null ? Math.max(p.ideal - s.medida, 1) : 1;
+      U.abrirHoja('<h2>Añadir a la lista · ' + esc(p.nombre) + '</h2>' +
+        '<label class="campo">Cantidad' + U.contador(porDefecto) + '</label>' +
+        '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
+        '<button class="boton-principal" id="ok">Añadir</button></div>', function (h) {
+          U.activarContadores(h);
+          h.querySelector("#ok").addEventListener("click", function () {
+            Datos.anadirALista(p.id, U.valorContador(h, ".contador")).then(function () {
+              U.cerrarHoja(); U.aviso("Añadido a la lista");
+            }).catch(function (e) { U.aviso(U.mensajeError(e)); });
+          });
+        });
+    });
+  }
+
+  function congelar(p) {
+    var frescos = (p.existencias || []).filter(function (e) { return e.zona === "fresco"; });
+    var lote = frescos.length === 1 ? frescos[0] : null;
+    var html = '<h2>Congelar · ' + esc(p.nombre) + '</h2>';
+    if (frescos.length > 1) {
+      html += '<p>¿De qué lote?</p><div class="segmentos vertical">' + frescos.map(function (e) {
+        return '<button type="button" data-lote="' + e.id + '">' + U.cantidad(p, e.cantidad) + ' · ' +
+          (e.caducidad ? "caduca el " + U.fecha(e.caducidad) : "sin fecha") + '</button>';
+      }).join("") + '</div>';
+    }
+    html += '<label class="campo">Cantidad' + U.contador(1) + '</label>' +
+      '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
+      '<button class="boton-principal" id="ok"' + (lote ? "" : " disabled") + '>Congelar</button></div>';
+    U.abrirHoja(html, function (h) {
+      U.activarContadores(h);
+      h.querySelectorAll("[data-lote]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          lote = frescos.find(function (e) { return e.id === Number(b.dataset.lote); });
+          h.querySelectorAll("[data-lote]").forEach(function (x) { x.classList.toggle("activo", x === b); });
+          h.querySelector("#ok").disabled = false;
+        });
+      });
+      h.querySelector("#ok").addEventListener("click", function () {
+        Datos.congelar(p.id, U.valorContador(h, ".contador"), lote.id).then(function (r) {
+          U.cerrarHoja(); U.aviso("Congelado: " + U.cantidad(p, r.congelado));
+          return App.recargar();
+        }).then(function () { abrir(p.id); }).catch(function (e) { U.aviso(U.mensajeError(e)); });
+      });
+    });
+  }
+
+  // ---------- Alta y edición ----------
+  function editar(id) {
+    var p = id ? porId(E.productos, id) : { cuenta_por: "unidades", activo: true };
+    var nuevo = !id;
+    if (!E.categorias.length || !E.ubicaciones.length) {
+      U.aviso("Primero crea al menos una categoría y una ubicación en Ajustes.");
+      return;
+    }
+    var opts = function (lista, sel) {
+      return lista.map(function (x) {
+        return '<option value="' + x.id + '"' + (x.id === sel ? " selected" : "") + '>' + esc(x.nombre) + '</option>';
+      }).join("");
+    };
+    var temporada = p.temporada || [];
+    var c = abrirCapa(
+      '<header class="cabecera"><button class="boton-texto" data-volver>Cancelar</button>' +
+      '<h1 class="titulo-pequeno">' + (nuevo ? "Nuevo producto" : "Editar") + '</h1>' +
+      '<button class="boton-texto negrita" id="btnGuardar">Guardar</button></header>' +
+      '<form class="formulario" id="form" novalidate>' +
+        '<label class="campo">Nombre<input id="f_nombre" required value="' + esc(p.nombre || "") + '"></label>' +
+        '<label class="campo">Categoría<select id="f_cat">' + opts(E.categorias, p.categoria_id) + '</select></label>' +
+        '<label class="campo">Ubicación<select id="f_ubi">' + opts(E.ubicaciones, p.ubicacion_id) + '</select></label>' +
+        '<div class="campo">Se cuenta por<div class="segmentos">' +
+          '<button type="button" data-cuenta="unidades">Unidades</button><button type="button" data-cuenta="paquetes">Paquetes</button></div></div>' +
+        '<label class="campo">Unidades por paquete (opcional)<input id="f_upp" type="number" inputmode="numeric" min="1" value="' + (p.unidades_por_paquete || "") + '"></label>' +
+        (nuevo ? '<label class="campo">Stock inicial<input id="f_stock" type="number" inputmode="numeric" min="0" value="0"></label>' : "") +
+        '<div class="fila-campos">' +
+          '<label class="campo">Mínimo<input id="f_min" type="number" inputmode="numeric" min="0" value="' + (p.minimo != null ? p.minimo : "") + '"></label>' +
+          '<label class="campo">Ideal<input id="f_ideal" type="number" inputmode="numeric" min="0" value="' + (p.ideal != null ? p.ideal : "") + '"></label>' +
+        '</div>' +
+        '<fieldset class="solo-raciones"><legend>Fruta y verdura</legend>' +
+          '<label class="campo">Raciones por unidad<input id="f_rac" type="number" inputmode="decimal" step="0.001" min="0" value="' + (p.raciones_por_unidad || "") + '"></label>' +
+          '<label class="campo">Grupo de la cuadrícula<input id="f_grupo" value="' + esc(p.grupo || "") + '"></label>' +
+          '<label class="campo-check"><input type="checkbox" id="f_cuartos"' + (p.admite_cuartos ? " checked" : "") + '> Se registra entera, por mitades o por cuartos</label>' +
+          '<div class="campo">Temporada<div class="meses">' + MESES.map(function (m, i) {
+            return '<button type="button" data-mes="' + (i + 1) + '" class="' + (temporada.indexOf(i + 1) >= 0 ? "activo" : "") + '">' + m + '</button>';
+          }).join("") + '</div></div>' +
+        '</fieldset>' +
+        '<p class="error" id="f_error"></p>' +
+        (!nuevo ? '<button type="button" class="boton-peligro ancho" id="btnDesactivar">Desactivar producto</button>' +
+                  '<p class="nota">Un producto desactivado desaparece del inventario, de la lista y de la hoja de QR. Su identificador no se reutiliza.</p>' : "") +
+      '</form>');
+
+    var cuenta = p.cuenta_por;
+    function marcarCuenta() {
+      c.querySelectorAll("[data-cuenta]").forEach(function (b) { b.classList.toggle("activo", b.dataset.cuenta === cuenta); });
+    }
+    marcarCuenta();
+    c.querySelectorAll("[data-cuenta]").forEach(function (b) {
+      b.addEventListener("click", function () { cuenta = b.dataset.cuenta; marcarCuenta(); });
+    });
+    c.querySelectorAll("[data-mes]").forEach(function (b) {
+      b.addEventListener("click", function () { b.classList.toggle("activo"); });
+    });
+    function verRaciones() {
+      var cat = porId(E.categorias, Number(c.querySelector("#f_cat").value));
+      c.querySelector(".solo-raciones").hidden = cat.objetivo_medida !== "raciones";
+    }
+    c.querySelector("#f_cat").addEventListener("change", verRaciones);
+    verRaciones();
+
+    function entero(sel) {
+      var v = c.querySelector(sel).value.trim();
+      return v === "" ? null : Math.max(0, Math.round(Number(v)));
+    }
+
+    c.querySelector("#btnGuardar").addEventListener("click", function () {
+      var err = c.querySelector("#f_error");
+      var nombre = c.querySelector("#f_nombre").value.trim();
+      if (!nombre) { err.textContent = "Falta el nombre."; return; }
+      var catId = Number(c.querySelector("#f_cat").value);
+      var esRaciones = porId(E.categorias, catId).objetivo_medida === "raciones";
+      var datos = {
+        nombre: nombre, categoria_id: catId, ubicacion_id: Number(c.querySelector("#f_ubi").value),
+        cuenta_por: cuenta, unidades_por_paquete: entero("#f_upp") || null,
+        minimo: entero("#f_min"), ideal: entero("#f_ideal"),
+        raciones_por_unidad: esRaciones ? (Number(c.querySelector("#f_rac").value) || null) : null,
+        grupo: esRaciones ? (c.querySelector("#f_grupo").value.trim() || null) : null,
+        admite_cuartos: esRaciones && c.querySelector("#f_cuartos").checked,
+        temporada: esRaciones ? Array.prototype.map.call(c.querySelectorAll("[data-mes].activo"), function (b) { return Number(b.dataset.mes); }) : null
+      };
+      if (datos.temporada && !datos.temporada.length) datos.temporada = null;
+      var stockInicial = nuevo ? entero("#f_stock") : 0;
+      this.disabled = true;
+      var boton = this;
+      var op = nuevo ? Datos.crearProducto(datos) : Datos.editarProducto(id, datos);
+      op.then(function (prod) {
+        if (nuevo && stockInicial > 0) {
+          return Datos.registrar({ producto: prod.id, tipo: "compra", cantidad: stockInicial, origen: "ficha" }).then(function () { return prod; });
+        }
+        return prod;
+      }).then(function (prod) {
+        return App.recargar().then(function () {
+          U.aviso(nuevo ? "Creado " + prod.id + " · " + prod.nombre : "Guardado");
+          abrir(prod.id);
+        });
+      }).catch(function (e) { err.textContent = U.mensajeError(e); boton.disabled = false; });
+    });
+
+    var bd = c.querySelector("#btnDesactivar");
+    if (bd) bd.addEventListener("click", function () {
+      U.abrirHoja('<h2>¿Desactivar ' + esc(p.nombre) + '?</h2><p>Dejará de verse en el inventario, la lista y la hoja de QR.</p>' +
+        '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
+        '<button class="boton-peligro" id="ok">Desactivar</button></div>', function (h) {
+          h.querySelector("#ok").addEventListener("click", function () {
+            Datos.editarProducto(id, { activo: false }).then(function () {
+              U.cerrarHoja(); cerrarCapa(); U.aviso("Desactivado"); return App.recargar();
+            }).catch(function (e) { U.aviso(U.mensajeError(e)); });
+          });
+        });
+    });
+  }
+
+  App.pantallas.ficha = { abrir: abrir, editar: editar, cerrar: cerrarCapa };
+})();

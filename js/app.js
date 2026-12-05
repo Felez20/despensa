@@ -1,23 +1,71 @@
-// Arranque de la app: entrar, navegación entre secciones.
+// Arranque de la app: estado compartido, entrar y navegación entre secciones.
+// Las pantallas (js/pantallas/*.js) se registran en App.pantallas.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
 
+  var App = window.App = {
+    estado: { productos: [], categorias: [], ubicaciones: [] },
+    pantallas: {},
+    usuario: "",
+    estadoConexion: "",
+    actual: "panel",
+
+    // Vuelve a leer todo de la base de datos y repinta la sección visible.
+    recargar: function () {
+      return Promise.all([Datos.productos(), Datos.categorias(), Datos.ubicaciones()]).then(function (r) {
+        App.estado.productos = r[0];
+        App.estado.categorias = r[1];
+        App.estado.ubicaciones = r[2];
+        App.estadoConexion = "Conectado · " + r[0].length + " productos, " + r[1].length + " categorías, " + r[2].length + " ubicaciones.";
+        pintarActual();
+        pintarCaducidad();
+      }).catch(function (e) {
+        App.estadoConexion = "Sin conexión con la base de datos (" + U.mensajeError(e) + ").";
+        pintarActual();
+      });
+    },
+
+    esCarne: function (p) {
+      var c = App.estado.categorias.find(function (x) { return x.id === p.categoria_id; });
+      return !!c && /^carne$/i.test(c.nombre);
+    }
+  };
+
+  function pintarActual() {
+    var p = App.pantallas[App.actual];
+    if (p && p.pintar) p.pintar();
+  }
+
+  // «Caducidad» en rojo si algún lote fresco caduca en 3 días o menos (RN-27).
+  function pintarCaducidad() {
+    var alerta = App.estado.productos.some(U.caducaPronto);
+    var el = $("avisoCaducidad");
+    if (el) el.classList.toggle("alerta", alerta);
+  }
+
+  function ir(seccion) {
+    App.actual = seccion;
+    document.querySelectorAll(".seccion").forEach(function (s) { s.hidden = s.id !== seccion; });
+    document.querySelectorAll(".barra button").forEach(function (x) { x.classList.toggle("activo", x.dataset.ir === seccion); });
+    if (App.pantallas.ficha) App.pantallas.ficha.cerrar();
+    pintarActual();
+  }
+
+  var montado = false;
   function mostrar(sesion) {
     $("entrar").hidden = !!sesion;
     $("app").hidden = !sesion;
-    if (sesion) {
-      $("usuarioActual").textContent = sesion.user.email;
-      comprobarConexion();
+    if (!sesion) return;
+    App.usuario = sesion.user.email;
+    if (!montado) {
+      montado = true;
+      Object.keys(App.pantallas).forEach(function (k) {
+        var el = $(k);
+        if (el && App.pantallas[k].montar) App.pantallas[k].montar(el);
+      });
     }
-  }
-
-  function comprobarConexion() {
-    Datos.categorias().then(function (cats) {
-      $("estadoConexion").textContent = "Conectado a la base de datos · " + cats.length + " categorías.";
-    }).catch(function (e) {
-      $("estadoConexion").textContent = "Sin conexión con la base de datos (" + e.message + ").";
-    });
+    App.recargar();
   }
 
   // Entrar
@@ -29,16 +77,18 @@
     });
   });
 
-  $("btnSalir").addEventListener("click", function () { Datos.salir(); });
-
-  // Barra inferior
   document.querySelectorAll(".barra button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".seccion").forEach(function (s) { s.hidden = s.id !== b.dataset.ir; });
-      document.querySelectorAll(".barra button").forEach(function (x) { x.classList.toggle("activo", x === b); });
-    });
+    b.addEventListener("click", function () { ir(b.dataset.ir); });
   });
 
-  Datos.alCambiarSesion(mostrar);
-  Datos.sesion().then(mostrar);
+  // Al volver a la app (por ejemplo, desde otra pestaña o desde el iPad) se recargan los datos.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !$("app").hidden) App.recargar();
+  });
+
+  // Se arranca cuando todos los scripts de pantallas se han cargado.
+  window.addEventListener("DOMContentLoaded", function () {
+    Datos.alCambiarSesion(mostrar);
+    Datos.sesion().then(mostrar);
+  });
 })();
