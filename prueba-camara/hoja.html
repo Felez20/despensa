@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de QR de prueba · Despensa</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; color: #000; background: #fff; }
+  .aviso { padding: 12px 16px; background: #f2f2f7; font-size: 15px; }
+  .aviso button { font-size: 16px; padding: 8px 14px; }
+  .hoja { width: 190mm; margin: 0 auto; padding-top: 4mm; }
+  h1 { font-size: 12pt; margin: 0 0 4mm; }
+  .rejilla { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4mm 0; }
+  .celda { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .celda img { width: var(--lado); height: var(--lado); image-rendering: pixelated; }
+  .celda span { font-size: 8pt; margin-top: 1mm; line-height: 1.15; }
+  .celda small { font-size: 6.5pt; color: #555; }
+  @media print { .aviso { display: none; } }
+</style>
+</head>
+<body>
+<div class="aviso">
+  Imprime esta hoja en A4 al 100&nbsp;% (sin «ajustar a la página»). Tiene QR de 2&nbsp;cm, como la hoja real, y una fila de 2,5&nbsp;cm para comparar.
+  <button onclick="window.print()">Imprimir</button>
+</div>
+<div class="hoja">
+  <h1>Hoja de prueba · QR de 2 cm (filas 1–5) y 2,5 cm (fila 6)</h1>
+  <div class="rejilla" id="rejilla"></div>
+</div>
+<script src="../js/vendor/qrcode-generator.js"></script>
+<script>
+  var ejemplos = ["Yogur natural", "Leche entera", "Arroz", "Garbanzos", "Atún en lata", "Tomate frito",
+    "Pasta espirales", "Galletas", "Café molido", "Aceite de oliva", "Harina", "Azúcar",
+    "Lentejas", "Macarrones", "Cacao", "Mermelada", "Huevos", "Mantequilla",
+    "Sal", "Vinagre", "Pan de molde", "Cereales", "Miel", "Zumo",
+    "Carne", "Embutido", "Queso", "Fruta", "Verdura", "Caldo"];
+  function qrImg(texto, lado) {
+    var qr = qrcode(0, "M");          // tamaño automático, corrección media
+    qr.addData(texto); qr.make();
+    var img = document.createElement("img");
+    img.src = qr.createDataURL(8, 4);  // 4 módulos de margen blanco
+    img.alt = texto;
+    img.style.setProperty("--lado", lado);
+    return img;
+  }
+  var rejilla = document.getElementById("rejilla");
+  function celda(texto, nombre, lado) {
+    var c = document.createElement("div"); c.className = "celda";
+    c.appendChild(qrImg(texto, lado));
+    var s = document.createElement("span"); s.textContent = nombre; c.appendChild(s);
+    var m = document.createElement("small"); m.textContent = texto; c.appendChild(m);
+    rejilla.appendChild(c);
+  }
+  ejemplos.forEach(function (nombre, i) {
+    var id;
+    if (nombre === "Fruta") id = "CAT-FRUTA";
+    else if (nombre === "Verdura") id = "CAT-VERDURA";
+    else id = "DSP-" + String(i + 1).padStart(4, "0");
+    celda(id, nombre, "20mm");
+  });
+  for (var j = 1; j <= 6; j++) celda("DSP-09" + String(j).padStart(2, "0"), "Prueba 2,5 cm", "25mm");
+</script>
+</body>
+</html>

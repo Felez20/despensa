@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Prueba de cámara · Despensa</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #111; color: #fff;
+         display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  header { padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); font-size: 17px; font-weight: 600; }
+  #visor { position: relative; flex: 1; overflow: hidden; background: #000; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #marco { position: absolute; left: 50%; top: 50%; width: 60vmin; height: 60vmin; transform: translate(-50%, -50%);
+           border: 3px solid rgba(255,255,255,.9); border-radius: 12px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); }
+  #marco.visto { border-color: #34c759; }
+  #inicio { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #abajo { padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); background: #1c1c1e; }
+  #lectura { font-size: 22px; font-weight: 600; min-height: 30px; text-align: center; word-break: break-all; }
+  #detalle { font-size: 14px; color: #aaa; text-align: center; min-height: 20px; margin-top: 4px; }
+  button { font: inherit; font-size: 20px; font-weight: 600; border: 0; border-radius: 14px; padding: 16px; width: 100%; margin-top: 12px; }
+  #btnIniciar { background: #0a84ff; color: #fff; }
+  #btnRegistrar { background: #34c759; color: #fff; }
+  #btnRegistrar:disabled { background: #3a3a3c; color: #777; }
+  #registro { font-size: 13px; color: #aaa; margin-top: 10px; max-height: 90px; overflow: auto; }
+  a { color: #0a84ff; }
+</style>
+</head>
+<body>
+<header>Prueba de cámara</header>
+<div id="visor">
+  <video id="video" playsinline muted></video>
+  <div id="marco" hidden></div>
+  <div id="inicio">
+    <div>
+      <p>Esta página solo comprueba que el iPhone lee los QR pequeños y los códigos de barras. No guarda nada.</p>
+      <button id="btnIniciar">Abrir la cámara</button>
+      <p><a href="hoja.html">Hoja de QR de prueba para imprimir</a></p>
+    </div>
+  </div>
+</div>
+<div id="abajo">
+  <div id="lectura">—</div>
+  <div id="detalle">Enfoca un código dentro del marco</div>
+  <button id="btnRegistrar" disabled>Registrar</button>
+  <div id="registro"></div>
+</div>
+
+<script src="../js/vendor/zxing-reader.js"></script>
+<script>
+(function () {
+  "use strict";
+  var video = document.getElementById("video");
+  var marco = document.getElementById("marco");
+  var inicio = document.getElementById("inicio");
+  var lectura = document.getElementById("lectura");
+  var detalle = document.getElementById("detalle");
+  var btnRegistrar = document.getElementById("btnRegistrar");
+  var registro = document.getElementById("registro");
+  var lienzo = document.createElement("canvas");
+  var ctx = lienzo.getContext("2d", { willReadFrequently: true });
+
+  // La librería se carga desde nuestro propio servidor, no desde otra web.
+  ZXingWASM.prepareZXingModule({
+    overrides: { locateFile: function (path, prefix) { return path.endsWith(".wasm") ? "../js/vendor/" + path : prefix + path; } }
+  });
+
+  var opciones = { formats: ["QRCode", "EAN13", "EAN8"], tryHarder: true, maxNumberOfSymbols: 1 };
+  var actual = null;        // código que se está viendo ahora
+  var vistoEn = 0;          // última vez que se vio
+  var ultimoRegistro = { texto: null, hora: 0 };
+  var tiempos = [];
+
+  document.getElementById("btnIniciar").onclick = function () {
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false
+    }).then(function (stream) {
+      video.srcObject = stream;
+      return video.play();
+    }).then(function () {
+      inicio.hidden = true;
+      marco.hidden = false;
+      bucle();
+    }).catch(function (e) {
+      inicio.innerHTML = "<p>No se ha podido abrir la cámara: " + e.name + ".<br>Revisa que Safari tenga permiso de cámara.</p>";
+    });
+  };
+
+  // Recorta solo la zona del marco, para no leer los QR vecinos de la hoja.
+  function recorteDelMarco() {
+    var vw = video.videoWidth, vh = video.videoHeight;
+    var cw = video.clientWidth, ch = video.clientHeight;
+    var escala = Math.max(cw / vw, ch / vh);           // object-fit: cover
+    var r = marco.getBoundingClientRect(), v = video.getBoundingClientRect();
+    var x = (r.left - v.left - (cw - vw * escala) / 2) / escala;
+    var y = (r.top - v.top - (ch - vh * escala) / 2) / escala;
+    var lado = r.width / escala;
+    lienzo.width = Math.round(lado); lienzo.height = Math.round(lado);
+    ctx.drawImage(video, x, y, lado, lado, 0, 0, lienzo.width, lienzo.height);
+    return ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+  }
+
+  function bucle() {
+    var t0 = performance.now();
+    ZXingWASM.readBarcodes(recorteDelMarco(), opciones).then(function (res) {
+      var ms = performance.now() - t0;
+      tiempos.push(ms); if (tiempos.length > 20) tiempos.shift();
+      var ahora = Date.now();
+      if (res.length && res[0].isValid) {
+        actual = { texto: res[0].text, formato: res[0].format };
+        vistoEn = ahora;
+      } else if (ahora - vistoEn > 800) {
+        actual = null;
+      }
+      pintar();
+      setTimeout(bucle, 60);
+    }).catch(function (e) {
+      detalle.textContent = "Error del lector: " + e;
+      setTimeout(bucle, 500);
+    });
+  }
+
+  function pintar() {
+    var media = tiempos.reduce(function (a, b) { return a + b; }, 0) / (tiempos.length || 1);
+    if (actual) {
+      lectura.textContent = actual.texto;
+      detalle.textContent = actual.formato + " · " + Math.round(media) + " ms por lectura";
+      marco.classList.add("visto");
+      btnRegistrar.disabled = false;
+    } else {
+      lectura.textContent = "—";
+      detalle.textContent = "Enfoca un código dentro del marco · " + Math.round(media) + " ms";
+      marco.classList.remove("visto");
+      btnRegistrar.disabled = true;
+    }
+  }
+
+  // Simula el registro: nada se guarda. Ignora el mismo código antes de 3 s (D-07).
+  btnRegistrar.onclick = function () {
+    if (!actual) return;
+    var ahora = Date.now();
+    var linea = document.createElement("div");
+    if (actual.texto === ultimoRegistro.texto && ahora - ultimoRegistro.hora < 3000) {
+      linea.textContent = "Ignorado (repetido en menos de 3 s): " + actual.texto;
+    } else {
+      ultimoRegistro = { texto: actual.texto, hora: ahora };
+      linea.textContent = new Date().toLocaleTimeString("es-ES") + " · registrado (simulado): " + actual.texto;
+    }
+    registro.prepend(linea);
+  };
+})();
+</script>
+</body>
+</html>
