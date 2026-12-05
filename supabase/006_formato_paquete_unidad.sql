@@ -10,7 +10,6 @@ alter table existencias add column formato text not null default 'unidad'
 alter table movimientos add column formato text not null default 'unidad'
   check (formato in ('unidad', 'paquete'));
 
--- Raciones por categoría: un paquete vale raciones_por_unidad × unidades_por_paquete.
 create or replace view raciones_categorias with (security_invoker = true) as
 select c.id as categoria_id,
        coalesce(sum(e.cantidad * p.raciones_por_unidad
@@ -22,10 +21,7 @@ left join existencias e on e.producto_id = p.id
 where c.objetivo_medida = 'raciones'
 group by c.id;
 
--- Elegir lote: ahora también filtra por formato. Si hay varios lotes (por
--- ejemplo, un paquete y unas unidades), avisa con ELEGIR_LOTE y la app pregunta.
-drop function elegir_lote(text, text, bigint);
-create function elegir_lote(p_producto text, p_zona text, p_lote bigint, p_formato text default null) returns existencias
+create function elegir_existencia(p_producto text, p_zona text, p_lote bigint, p_formato text default null) returns existencias
 language plpgsql security definer set search_path = public as $$
 declare
   v_lote  existencias;
@@ -58,8 +54,7 @@ begin
   return v_lote;
 end $$;
 
-drop function sumar_lote(text, text, integer, date, integer);
-create function sumar_lote(p_producto text, p_zona text, p_cantidad integer,
+create function sumar_existencia(p_producto text, p_zona text, p_cantidad integer,
                            p_caducidad date, p_raciones integer, p_formato text default 'unidad') returns existencias
 language plpgsql security definer set search_path = public as $$
 declare
@@ -82,8 +77,6 @@ begin
   return v_lote;
 end $$;
 
--- registrar_movimiento con p_formato ('unidad' o 'paquete'; vacío = cualquiera al restar, unidad al sumar).
-drop function registrar_movimiento(text, text, integer, text, bigint, date, integer, text, text, text);
 create function registrar_movimiento(
   p_producto    text,
   p_tipo        text,
@@ -126,11 +119,11 @@ begin
       if not found then raise exception 'Ese lote no es de este producto.'; end if;
       update existencias set cantidad = cantidad + p_cantidad where id = p_lote returning * into v_lote;
     else
-      v_lote := sumar_lote(p_producto, coalesce(p_zona, 'fresco'), p_cantidad, p_caducidad, p_raciones, coalesce(p_formato, 'unidad'));
+      v_lote := sumar_existencia(p_producto, coalesce(p_zona, 'fresco'), p_cantidad, p_caducidad, p_raciones, coalesce(p_formato, 'unidad'));
     end if;
     v_cant := p_cantidad;
   else
-    v_lote := elegir_lote(p_producto, p_zona, p_lote, p_formato);
+    v_lote := elegir_existencia(p_producto, p_zona, p_lote, p_formato);
     v_cant := -least(abs(p_cantidad), coalesce(v_lote.cantidad, 0));       -- RN-14
     if v_cant <> 0 then
       update existencias set cantidad = cantidad + v_cant where id = v_lote.id;
@@ -154,7 +147,6 @@ begin
                             'movimiento_id', v_mov, 'cantidad', v_cant);
 end $$;
 
--- Congelar conserva el formato del lote.
 create or replace function congelar(p_producto text, p_cantidad integer, p_lote bigint default null,
                                     p_dispositivo text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -168,12 +160,12 @@ begin
   perform 1 from productos where id = p_producto and activo for update;
   if not found then raise exception 'Producto desconocido o desactivado: %', p_producto; end if;
 
-  v_lote := elegir_lote(p_producto, 'fresco', p_lote);
+  v_lote := elegir_existencia(p_producto, 'fresco', p_lote);
   if v_lote.id is null or v_lote.zona <> 'fresco' then raise exception 'No hay nada fresco que congelar.'; end if;
   v_cant := least(p_cantidad, v_lote.cantidad);
 
   update existencias set cantidad = cantidad - v_cant where id = v_lote.id;
-  v_nuevo := sumar_lote(p_producto, 'congelado', v_cant, null, v_lote.raciones_por_paquete, v_lote.formato);
+  v_nuevo := sumar_existencia(p_producto, 'congelado', v_cant, null, v_lote.raciones_por_paquete, v_lote.formato);
 
   insert into movimientos(producto_id, existencia_id, tipo, cantidad, zona, origen, usuario_id, dispositivo, formato) values
     (p_producto, v_lote.id,  'congelar', -v_cant, 'fresco',    'ficha', auth.uid(), p_dispositivo, v_lote.formato),
@@ -183,7 +175,6 @@ begin
   return jsonb_build_object('congelado', v_cant);
 end $$;
 
--- marcar_comprado llama a registrar_movimiento con la firma nueva.
 create or replace function marcar_comprado(p_linea bigint, p_cantidad integer default null,
                                            p_raciones integer default null, p_dispositivo text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -204,7 +195,9 @@ begin
   return v_res;
 end $$;
 
-revoke execute on function elegir_lote(text, text, bigint, text),
-                           sumar_lote(text, text, integer, date, integer, text) from public, anon, authenticated;
+revoke execute on function elegir_existencia(text, text, bigint, text),
+                           sumar_existencia(text, text, integer, date, integer, text) from public, anon, authenticated;
+-- La versión anterior de registrar_movimiento (sin formato) ya no la usa la app.
+revoke execute on function registrar_movimiento(text, text, integer, text, bigint, date, integer, text, text, text) from authenticated;
 revoke execute on function registrar_movimiento(text, text, integer, text, bigint, date, integer, text, text, text, text) from public, anon;
 grant execute on function registrar_movimiento(text, text, integer, text, bigint, date, integer, text, text, text, text) to authenticated;

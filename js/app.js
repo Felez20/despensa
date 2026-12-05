@@ -31,9 +31,11 @@
       return !!c && c.objetivo_medida === "raciones";
     },
 
+    // Carne y embutido: se guardan por paquetes y el mínimo, el ideal y la lista van en raciones.
+    // Al dar entrada a un paquete se indican sus raciones.
     esCarne: function (p) {
       var c = App.estado.categorias.find(function (x) { return x.id === p.categoria_id; });
-      return !!c && /^carne$/i.test(c.nombre);
+      return !!c && /^(carne|embutidos?)$/i.test(c.nombre);
     }
   };
 
