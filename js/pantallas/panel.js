@@ -72,7 +72,7 @@
   function pintarControles() {
     $("#cantidad").textContent = cantidad;
     var b = $("#botonCentral");
-    b.textContent = modo;
+    b.dataset.signo = modo;
     b.classList.toggle("mas", modo === "+");
     $("#hueco").classList.toggle("visible", modo === "+");
     actualizarBoton();
@@ -252,7 +252,7 @@
           '<p class="enfocado" id="enfocado"></p>' +
           '<div class="cantidad-panel"><button id="menos" aria-label="Menos">‹</button><output id="cantidad">1</output><button id="mas" aria-label="Más">›</button></div>' +
           '<div class="modo-panel"><button id="modoIzq" aria-label="Cambiar modo">‹</button>' +
-            '<button id="botonCentral" class="boton-central" aria-label="Cambiar entre quitar y añadir">-</button>' +
+            '<button id="botonCentral" class="boton-central signo" data-signo="-" aria-label="Cambiar entre quitar y añadir"></button>' +
             '<button id="modoDer" aria-label="Cambiar modo">›</button></div>' +
           '<div id="hueco" class="hueco"><label>Caducidad (opcional) <input type="date" id="cad"></label></div>' +
           '<p id="sinConexion" class="sin-conexion" hidden>Sin conexión: puedes consultar, pero no registrar.</p>' +

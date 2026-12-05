@@ -73,9 +73,9 @@
   // Control − número + para cantidades enteras.
   function contador(valor, min) {
     return '<div class="contador" data-min="' + (min == null ? 1 : min) + '">' +
-      '<button type="button" data-paso="-1" aria-label="Menos">−</button>' +
+      '<button type="button" data-paso="-1" class="signo" data-signo="-" aria-label="Menos"></button>' +
       '<output>' + valor + '</output>' +
-      '<button type="button" data-paso="1" aria-label="Más">+</button></div>';
+      '<button type="button" data-paso="1" class="signo" data-signo="+" aria-label="Más"></button></div>';
   }
   function activarContadores(raiz) {
     raiz.querySelectorAll(".contador").forEach(function (c) {

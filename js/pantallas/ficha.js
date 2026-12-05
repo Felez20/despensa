@@ -42,8 +42,8 @@
       var forma = e.formato === "paquete" ? (e.cantidad === 1 ? " paquete" : " paquetes") : "";
       return '<li class="lote' + aviso + '"><div><strong>' + (e.zona === "fresco" ? "Fresco" : "Congelado") + ' · ' +
         U.cantidad(p, e.cantidad) + forma + '</strong><span>' + esc(info) + '</span></div>' +
-        '<div class="ajuste"><button data-ajuste="-1" data-lote="' + e.id + '" aria-label="Quitar uno">−</button>' +
-        '<button data-ajuste="1" data-lote="' + e.id + '" aria-label="Añadir uno">+</button></div></li>';
+        '<div class="ajuste"><button data-ajuste="-1" data-lote="' + e.id + '" class="signo" data-signo="-" aria-label="Quitar uno"></button>' +
+        '<button data-ajuste="1" data-lote="' + e.id + '" class="signo" data-signo="+" aria-label="Añadir uno"></button></div></li>';
     }).join("") || '<li class="vacio">No hay existencias.</li>';
 
     var medida = App.esCarne(p) ? " raciones" : "";

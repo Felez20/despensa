@@ -149,7 +149,7 @@
       el.innerHTML =
         '<header class="cabecera"><h1>Inventario</h1><div class="acciones-cabecera">' +
           '<button class="boton-texto" id="btnNuevo">Nuevo producto</button>' +
-          '<button class="boton-mas" id="btnEntrada" aria-label="Registrar una entrada">+</button></div></header>' +
+          '<button class="boton-mas signo" data-signo="+" id="btnEntrada" aria-label="Registrar una entrada"></button></div></header>' +
         '<div class="filtros"><input type="search" id="buscar" placeholder="Buscar" autocomplete="off">' +
         '<select id="filtroUbicacion" aria-label="Ubicación"></select></div>' +
         '<div class="accesos-cuadricula" id="accesos"></div>' +
