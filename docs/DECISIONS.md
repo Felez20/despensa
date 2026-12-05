@@ -46,6 +46,7 @@ Todas las decisiones del proyecto, con su motivo. Las tomó Miquel en las fases 
 | D-39 | Stock: fruta y verdura en unidades y paquetes; carne y embutido en paquetes. Mínimo, ideal y lista en raciones para fruta y verdura (por categoría) y carne (raciones de cada paquete). El embutido va siempre por paquetes, también en el mínimo, el ideal y la lista (0–2 paquetes) | Petición de Miquel (5/12) | 6 |
 | D-40 | La marca de un código de barras se indica al asignarlo por primera vez (Open Food Facts la sugiere) y se ve y edita solo en la ficha del producto. En el resto de la app nunca sale la marca | Petición de Miquel (5/12) | 6 |
 | D-41 | El escáner registra solo al enfocar un código (sustituye a D-21): el código tiene que estar medio segundo quieto dentro del marco, y no se repite hasta que sale del marco. El botón redondo pasa a cambiar entre − y + | Petición de Miquel (5/12): más cómodo | 6 |
+| D-42 | El inventario muestra solo los productos con stock; el resto queda oculto (con un enlace discreto «Ver productos sin stock» abajo, para poder abrir su ficha). Un único «+» arriba registra entradas manuales: se busca el producto entre todos y se indica cantidad, zona y caducidad. Desaparece el «+» de cada fila | Petición de Miquel (5/12) | 6 |
 | D-32 | Siguiente versión: recetas y buscador. Más adelante: notificaciones, historial, consumo de congelados, «tirado», Mudita, Raspberry | Priorización | 1 |
 
 ## Supuestos revisados con Miquel (5/12)

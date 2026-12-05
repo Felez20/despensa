@@ -50,9 +50,10 @@ El bloque central (visor, cantidad y botón) queda centrado en el espacio libre,
 ### 3. Inventario
 
 - Buscador por nombre y filtro por ubicación (Todas, Nevera, Congelador, Despensa cocina…).
+- Solo se muestran los productos con stock (D-42). Abajo, «Ver productos sin stock» para abrir los demás.
 - Una fila por producto: nombre, ubicación o «2 nevera · 1 congelado», y la cantidad.
 - Naranja si está en el mínimo o por debajo; rojo si caduca en 3 días o menos.
-- Cada fila tiene a la derecha un botón «+» para **registrar una entrada a mano**: se abre una hoja pequeña con la cantidad (por defecto 1), «Nevera / Congelado» (solo si el producto puede estar en los dos) y la caducidad opcional, y el botón «Añadir». Sirve cuando no hay QR a mano, por ejemplo al colocar la compra desde el iPad.
+- Un único botón «+» arriba para **registrar una entrada a mano** (D-42): se busca el producto y se abre una hoja pequeña con la cantidad (por defecto 1), «Nevera / Congelado» (solo si el producto puede estar en los dos) y la caducidad opcional, y el botón «Añadir». Sirve cuando no hay QR a mano, por ejemplo al colocar la compra desde el iPad.
 - Al tocar el resto de la fila se abre la ficha. Arriba, un botón «Nuevo producto» para dar de alta uno.
 
 ### 4. Ficha de producto
