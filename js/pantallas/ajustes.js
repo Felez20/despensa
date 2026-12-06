@@ -1,4 +1,4 @@
-// Ajustes (T-08): ubicaciones, categorías y objetivos de fruta y verdura.
+// Ajustes (T-08): ubicaciones, categorías y objetivos (fruta, verdura, carne, queso, embutido).
 (function () {
   "use strict";
   var E = App.estado, esc = U.esc;
@@ -12,8 +12,8 @@
     }).join("");
     var cats = E.categorias.map(function (c) {
       var n = E.productos.filter(function (p) { return p.categoria_id === c.id; }).length;
-      var obj = c.objetivo_medida === "raciones"
-        ? " · objetivo " + c.objetivo_minimo + "–" + c.objetivo_optimo + " raciones" : "";
+      var obj = c.objetivo_medida
+        ? " · objetivo " + c.objetivo_minimo + "–" + c.objetivo_optimo + " " + App.unidadObjetivo(c, c.objetivo_optimo) : "";
       return '<li><button class="fila-principal" data-cat="' + c.id + '"><span class="fila-nombre">' + esc(c.nombre) +
         '</span><span class="fila-detalle">' + n + (n === 1 ? ' producto' : ' productos') + obj + '</span></button></li>';
     }).join("");
@@ -66,15 +66,15 @@
   }
 
   function editarCategoria(c) {
-    var raciones = c.objetivo_medida === "raciones";
+    var raciones = !!c.objetivo_medida, u = App.unidadObjetivo(c);
     U.abrirHoja('<h2>' + (c.id ? "Categoría" : "Nueva categoría") + '</h2>' +
       '<label class="campo">Nombre<input id="n" value="' + esc(c.nombre || "") + '"></label>' +
       '<label class="campo">Orden<input id="o" type="number" inputmode="numeric" value="' + (c.orden || 0) + '"></label>' +
       (raciones ?
-        '<div class="fila-campos"><label class="campo">Mínimo (raciones)<input id="mn" type="number" inputmode="numeric" min="0" value="' + c.objetivo_minimo + '"></label>' +
-        '<label class="campo">Óptimo (raciones)<input id="op" type="number" inputmode="numeric" min="0" value="' + c.objetivo_optimo + '"></label></div>' +
-        '<label class="campo">Gramos por ración (informativo)<input id="gr" type="number" inputmode="numeric" min="1" value="' + (c.gramos_racion || "") + '"></label>' +
-        '<p class="nota">Cuando las raciones de ' + esc(c.nombre) + ' en casa bajan al mínimo, la lista propone comprar hasta el óptimo.</p>' : "") +
+        '<div class="fila-campos"><label class="campo">Mínimo (' + u + ')<input id="mn" type="number" inputmode="numeric" min="0" value="' + c.objetivo_minimo + '"></label>' +
+        '<label class="campo">Óptimo (' + u + ')<input id="op" type="number" inputmode="numeric" min="0" value="' + c.objetivo_optimo + '"></label></div>' +
+        (c.objetivo_medida === "raciones" ? '<label class="campo">Gramos por ración (informativo)<input id="gr" type="number" inputmode="numeric" min="1" value="' + (c.gramos_racion || "") + '"></label>' : "") +
+        '<p class="nota">Cuando ' + esc(c.nombre.toLowerCase()) + ' en casa baja al mínimo (en ' + u + '), la lista pide comprar hasta el óptimo.</p>' : "") +
       '<p class="error"></p><div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
       '<button class="boton-principal" id="ok">Guardar</button></div>', function (h) {
         h.querySelector("#ok").addEventListener("click", function () {
@@ -84,7 +84,7 @@
           if (raciones) {
             datos.objetivo_minimo = Math.max(0, Math.round(Number(h.querySelector("#mn").value) || 0));
             datos.objetivo_optimo = Math.max(datos.objetivo_minimo, Math.round(Number(h.querySelector("#op").value) || 0));
-            datos.gramos_racion = Math.round(Number(h.querySelector("#gr").value)) || null;
+            if (h.querySelector("#gr")) datos.gramos_racion = Math.round(Number(h.querySelector("#gr").value)) || null;
           }
           guardarCon(function () { return Datos.guardarCategoria(datos); }, h);
         });

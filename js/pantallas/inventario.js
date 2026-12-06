@@ -62,10 +62,11 @@
     sel.value = filtro.ubicacion;
   }
 
-  // Hoja de entrada manual: cantidad, Nevera/Congelado, caducidad opcional y raciones en la carne.
+  // Hoja de entrada manual: cantidad, Nevera/Congelado, caducidad opcional y raciones o cuñas en carne y queso.
   function entradaManual(id) {
     var p = E.productos.find(function (x) { return x.id === id; });
-    var esCarne = App.esCarne(p);
+    var esEnvase = App.esEnvase(p), cat = App.categoria(p);
+    var previo = (p.existencias || []).map(function (x) { return x.raciones_por_paquete; }).filter(Boolean)[0] || 2;
     var congeladoPorDefecto = /congel/i.test(nombreUbicacion(p.ubicacion_id));
     // Fruta y verdura: por unidades o por paquetes (D-38). Un paquete suma sus unidades.
     var porPaquete = App.esRaciones(p) && (p.unidades_por_paquete || 1) > 1;
@@ -78,7 +79,7 @@
         '<button type="button" data-zona="fresco" class="' + (congeladoPorDefecto ? "" : "activo") + '">Nevera / despensa</button>' +
         '<button type="button" data-zona="congelado" class="' + (congeladoPorDefecto ? "activo" : "") + '">Congelado</button>' +
       '</div>' +
-      (esCarne ? '<label class="campo">Raciones por paquete' + U.contador(2) + '</label>' : "") +
+      (esEnvase ? '<label class="campo">' + (cat.objetivo_unidad === "cuñas" ? "Cuñas" : "Raciones") + ' por ' + (App.formatoEnvase(p) === "paquete" ? "paquete" : "unidad") + U.contador(previo) + '</label>' : "") +
       '<label class="campo campo-caducidad">Caducidad (opcional)<input type="date" id="cad"></label>' +
       '<div class="botones"><button type="button" class="boton-secundario" data-cerrar>Cancelar</button>' +
       '<button type="button" class="boton-principal" id="btnAnadir">Añadir</button></div>',
@@ -108,8 +109,8 @@
           Datos.registrar({
             producto: id, tipo: "compra", cantidad: n, zona: zona,
             caducidad: zona === "fresco" ? h.querySelector("#cad").value : null,
-            raciones: esCarne ? Number(contadores[1].textContent) : null,
-            origen: "inventario", formato: porPaquete ? formato : null
+            raciones: esEnvase ? Number(contadores[1].textContent) : null,
+            origen: "inventario", formato: porPaquete ? formato : (esEnvase || App.esPaquetesCat(p)) ? App.formatoEnvase(p) : null
           }).then(function (r) {
             U.cerrarHoja();
             U.aviso("+" + U.cantidad(p, n) + (porPaquete && formato === "paquete" ? (n === 1 ? " paquete" : " paquetes") : "") + " · " + p.nombre);

@@ -18,10 +18,9 @@
     return l.texto;
   }
   function unidad(l) {
-    if (l.categoria_id && !l.producto_id) return " raciones";
+    if (l.categoria_id && !l.producto_id) return " " + App.unidadObjetivo(categoria(l.categoria_id), l.cantidad);
     var p = l.producto_id && prod(l.producto_id);
     if (!p) return "";
-    if (App.esCarne(p)) return " raciones";
     if (p.cuenta_por === "paquetes") return l.cantidad === 1 ? " paquete" : " paquetes";
     if (App.esRaciones(p)) return l.cantidad === 1 ? " unidad" : " unidades";
     return "";
@@ -38,11 +37,12 @@
     var ls = lineas.slice().sort(function (a, b) { return orden(a) - orden(b) || texto(a).localeCompare(texto(b)); });
     raiz.querySelector(".filas").innerHTML = ls.map(function (l) {
       var esCat = l.categoria_id && !l.producto_id;
-      var detalle = esCat ? "Toca para ver la propuesta de piezas" : l.origen === "manual" ? "Añadido a mano" : l.origen === "propuesta" ? "Propuesta" : "En el mínimo";
-      return '<li class="linea' + (esCat ? ' linea-propuesta" data-propuesta="' + l.id : '') + '">' +
-        (esCat ? '<span class="circulo-hueco"></span>' : '<button class="circulo" data-comprar="' + l.id + '" aria-label="Marcar como comprado"></button>') +
+      var conPropuesta = esCat && (categoria(l.categoria_id) || {}).objetivo_medida === "raciones";
+      var detalle = conPropuesta ? "Toca para ver la propuesta de piezas" : esCat ? "Lo que prefieras de " + texto(l).toLowerCase() : l.origen === "manual" ? "Añadido a mano" : l.origen === "propuesta" ? "Propuesta" : "En el mínimo";
+      return '<li class="linea' + (conPropuesta ? ' linea-propuesta" data-propuesta="' + l.id : '') + '">' +
+        (conPropuesta ? '<span class="circulo-hueco"></span>' : '<button class="circulo" data-comprar="' + l.id + '" aria-label="Marcar como comprado"></button>') +
         '<div class="linea-texto"><span class="fila-nombre">' + esc(texto(l)) + '</span><span class="fila-detalle">' + esc(detalle) + '</span></div>' +
-        (esCat ? '<div class="linea-cantidad"><span>' + l.cantidad + (l.cantidad === 1 ? ' ración' : ' raciones') + '</span></div>' : l.cantidad != null ?
+        (esCat ? '<div class="linea-cantidad"><span>' + l.cantidad + esc(unidad(l)) + '</span></div>' : l.cantidad != null ?
           '<div class="linea-cantidad"><button class="signo" data-signo="-" data-menos="' + l.id + '" aria-label="Menos"></button>' +
           '<span>' + l.cantidad + esc(unidad(l)) + '</span>' +
           '<button class="signo" data-signo="+" data-mas="' + l.id + '" aria-label="Más"></button></div>' : "") +
@@ -62,22 +62,6 @@
 
   function comprar(l) {
     var p = l.producto_id && prod(l.producto_id);
-    // Carne: la lista va en raciones, pero se compran paquetes con sus raciones (RN-35, RN-44).
-    if (p && App.esCarne(p)) {
-      U.abrirHoja('<h2>Comprado · ' + esc(p.nombre) + '</h2><p class="gris">Faltaban ' + l.cantidad + ' raciones.</p>' +
-        '<label class="campo">Paquetes' + U.contador(1) + '</label>' +
-        '<label class="campo">Raciones por paquete' + U.contador(2) + '</label>' +
-        '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
-        '<button class="boton-principal" id="ok">Comprado</button></div>', function (h) {
-          U.activarContadores(h);
-          h.querySelector("#ok").addEventListener("click", function () {
-            var v = h.querySelectorAll(".contador output");
-            U.cerrarHoja();
-            hecho(Datos.marcarComprado(l.id, Number(v[0].textContent), Number(v[1].textContent)), p.nombre);
-          });
-        });
-      return;
-    }
     // Fruta y verdura: se pregunta si son unidades o paquetes (D-38).
     if (p && App.esRaciones(p) && (p.unidades_por_paquete || 1) > 1) {
       U.abrirHoja('<h2>Comprado · ' + esc(p.nombre) + '</h2><label class="campo">Cantidad' + U.contador(l.cantidad || 1) + '</label>' +

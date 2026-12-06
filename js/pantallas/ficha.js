@@ -37,7 +37,7 @@
       var info = e.zona === "fresco"
         ? (e.caducidad ? "Caduca el " + U.fecha(e.caducidad) : "Sin fecha de caducidad")
         : "Congelado el " + U.fecha(e.fecha_congelacion);
-      if (e.raciones_por_paquete) info += " · " + e.raciones_por_paquete + " rac./paquete";
+      if (e.raciones_por_paquete) info += " · " + e.raciones_por_paquete + " " + App.unidadObjetivo(App.categoria(p), e.raciones_por_paquete) + " por " + (e.formato === "paquete" ? "paquete" : "unidad");
       var aviso = e.zona === "fresco" && e.caducidad && U.diasHasta(e.caducidad) <= 3 ? " rojo" : "";
       var forma = e.formato === "paquete" ? (e.cantidad === 1 ? " paquete" : " paquetes") : "";
       return '<li class="lote' + aviso + '"><div><strong>' + (e.zona === "fresco" ? "Fresco" : "Congelado") + ' · ' +
@@ -46,7 +46,7 @@
         '<button data-ajuste="1" data-lote="' + e.id + '" class="signo" data-signo="+" aria-label="Añadir uno"></button></div></li>';
     }).join("") || '<li class="vacio">No hay existencias.</li>';
 
-    var medida = App.esCarne(p) ? " raciones" : "";
+    var uObj = function (n) { return App.unidadObjetivo(cat, n); };
     var c = abrirCapa(
       '<header class="cabecera"><button class="boton-texto" data-volver>‹ Volver</button>' +
       '<button class="boton-texto" id="btnEditar">Editar</button></header>' +
@@ -56,14 +56,15 @@
         (App.esRaciones(p) && s.paquetes
           ? '<p class="stock-grande">' + s.paquetes + '<small> paq.</small>' + (s.unidades ? ' · ' + U.cantidad(p, s.unidades) + '<small> unid.</small>' : "") + '</p>'
           : '<p class="stock-grande">' + U.cantidad(p, s.total) + '<small> ' + (p.cuenta_por === "paquetes" ? "paquetes" : "unidades") + '</small></p>') +
-        (App.esCarne(p) ? '<p class="gris">' + s.medida + ' raciones en total</p>' : "") +
+        (App.esEnvase(p) ? '<p class="gris">' + s.medida + ' ' + uObj(s.medida) + ' en total</p>' : "") +
         '<h2>Existencias</h2><ul class="lotes">' + htmlLotes + '</ul>' +
         '<p class="nota">Los botones − y + corrigen errores (ajuste manual). Para registrar una compra usa el + del inventario o el escáner.</p>' +
         (s.fresco ? '<button class="boton-secundario ancho" id="btnCongelar">Congelar</button>' : "") +
         '<h2>Reposición</h2>' +
-        '<p>' + (p.minimo != null ? "Mínimo " + p.minimo + medida + " · ideal " + (p.ideal != null ? p.ideal : "—") + medida
-                                   : cat.objetivo_medida ? "Cuenta para el objetivo de " + esc(cat.nombre) + " (" + (p.raciones_por_unidad || 0) + " rac. por unidad)"
-                                   : "Sin mínimo") + '</p>' +
+        '<p>' + (cat.objetivo_medida === "raciones" ? "Cuenta para el objetivo de " + esc(cat.nombre) + " (" + (p.raciones_por_unidad || 0) + " rac. por unidad)"
+                 : cat.objetivo_medida ? "Va por categoría: " + esc(cat.nombre) + " pide mínimo " + cat.objetivo_minimo + " e ideal " + cat.objetivo_optimo + " " + uObj(cat.objetivo_optimo)
+                 : p.minimo != null ? "Mínimo " + p.minimo + " · ideal " + (p.ideal != null ? p.ideal : "—")
+                 : "Sin mínimo") + '</p>' +
         '<button class="boton-secundario ancho" id="btnLista">Añadir a la lista</button>' +
         '<h2>Códigos de barras</h2><ul class="lotes" id="codigos"><li class="nota">Cargando…</li></ul>' +
         '<h2>Código QR</h2>' +
@@ -121,7 +122,7 @@
     U.abrirHoja('<h2>Código ' + esc(k.codigo) + '</h2>' +
       '<label class="campo">Marca<input id="m" value="' + esc(k.marca || "") + '"></label>' +
       '<label class="campo">Cada escaneo suma<input id="s" type="number" inputmode="numeric" min="1" value="' + k.suma_por_escaneo + '"></label>' +
-      (App.esCarne(p) ? '<label class="campo">Raciones del paquete (opcional)<input id="r" type="number" inputmode="numeric" min="1" value="' + (k.raciones || "") + '"></label>' : "") +
+      (App.esEnvase(p) ? '<label class="campo">' + (App.categoria(p).objetivo_unidad === "cuñas" ? "Cuñas" : "Raciones") + ' por ' + (App.formatoEnvase(p) === "paquete" ? "paquete" : "unidad") + '<input id="r" type="number" inputmode="numeric" min="1" value="' + (k.raciones || "") + '"></label>' : "") +
       '<p class="error"></p><div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
       '<button class="boton-principal" id="ok">Guardar</button></div>' +
       '<button class="boton-peligro ancho" id="quitar">Quitar este código</button>', function (h) {
@@ -197,7 +198,7 @@
           '<button type="button" data-cuenta="unidades">Unidades</button><button type="button" data-cuenta="paquetes">Paquetes</button></div></div>' +
         '<label class="campo" id="lblUpp">Unidades por paquete (opcional)<input id="f_upp" type="number" inputmode="numeric" min="1" value="' + (p.unidades_por_paquete || "") + '"></label>' +
         (nuevo ? '<label class="campo">Stock inicial<input id="f_stock" type="number" inputmode="numeric" min="0" value="0"></label>' : "") +
-        '<div class="fila-campos">' +
+        '<div class="fila-campos" id="campoMinimo">' +
           '<label class="campo">Mínimo<input id="f_min" type="number" inputmode="numeric" min="0" value="' + (p.minimo != null ? p.minimo : "") + '"></label>' +
           '<label class="campo">Ideal<input id="f_ideal" type="number" inputmode="numeric" min="0" value="' + (p.ideal != null ? p.ideal : "") + '"></label>' +
         '</div>' +
@@ -229,7 +230,9 @@
       var cat = porId(E.categorias, Number(c.querySelector("#f_cat").value));
       var r = cat.objetivo_medida === "raciones";
       c.querySelector(".solo-raciones").hidden = !r;
-      c.querySelector("#campoCuenta").hidden = r;   // fruta y verdura: unidades y paquetes (D-38)
+      c.querySelector("#campoCuenta").hidden = r || cat.objetivo_medida === "paquetes";   // fruta y verdura: unidades y paquetes (D-38); embutido: paquetes
+      c.querySelector("#campoMinimo").hidden = !!cat.objetivo_medida;   // con objetivo, el mínimo va por categoría (D-43)
+      c.querySelector("#lblUpp").hidden = cat.objetivo_medida === "envase" || cat.objetivo_medida === "paquetes";
       c.querySelector("#lblUpp").firstChild.textContent = r ? "Unidades por paquete estándar (solo para calcular raciones)" : "Unidades por paquete (opcional)";
     }
     c.querySelector("#f_cat").addEventListener("change", verRaciones);
@@ -245,11 +248,12 @@
       var nombre = c.querySelector("#f_nombre").value.trim();
       if (!nombre) { err.textContent = "Falta el nombre."; return; }
       var catId = Number(c.querySelector("#f_cat").value);
-      var esRaciones = porId(E.categorias, catId).objetivo_medida === "raciones";
+      var catSel = porId(E.categorias, catId), esRaciones = catSel.objetivo_medida === "raciones", conObjetivo = !!catSel.objetivo_medida;
+      if (catSel.objetivo_medida === "paquetes") cuenta = "paquetes";
       var datos = {
         nombre: nombre, categoria_id: catId, ubicacion_id: Number(c.querySelector("#f_ubi").value),
         cuenta_por: esRaciones ? "unidades" : cuenta, unidades_por_paquete: entero("#f_upp") || null,
-        minimo: entero("#f_min"), ideal: entero("#f_ideal"),
+        minimo: conObjetivo ? null : entero("#f_min"), ideal: conObjetivo ? null : entero("#f_ideal"),
         raciones_por_unidad: esRaciones ? (Number(c.querySelector("#f_rac").value) || null) : null,
         grupo: esRaciones ? (c.querySelector("#f_grupo").value.trim() || null) : null,
         admite_cuartos: esRaciones && c.querySelector("#f_cuartos").checked,

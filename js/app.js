@@ -31,12 +31,22 @@
       return !!c && c.objetivo_medida === "raciones";
     },
 
-    // Carne: se guarda por paquetes y el mínimo, el ideal y la lista van en raciones.
-    // Al dar entrada a un paquete se indican sus raciones. (El embutido va siempre por paquetes.)
-    esCarne: function (p) {
-      var c = App.estado.categorias.find(function (x) { return x.id === p.categoria_id; });
-      return !!c && /^carne$/i.test(c.nombre);
-    }
+    categoria: function (p) {
+      return App.estado.categorias.find(function (x) { return x.id === p.categoria_id; }) || null;
+    },
+    // Carne y queso (D-43): cada paquete o unidad vale las raciones (o cuñas) que lleva su
+    // código de barras; el mínimo, el ideal y la lista van por categoría.
+    esEnvase: function (p) { var c = App.categoria(p); return !!c && c.objetivo_medida === "envase"; },
+    // Embutido (D-43): stock, mínimo, ideal y lista en paquetes, por categoría.
+    esPaquetesCat: function (p) { var c = App.categoria(p); return !!c && c.objetivo_medida === "paquetes"; },
+    // Nombre de la medida de la categoría: raciones, cuñas, paquetes.
+    unidadObjetivo: function (c, n) {
+      var u = (c && c.objetivo_unidad) || "raciones";
+      if (n === 1) u = u === "cuñas" ? "cuña" : u === "paquetes" ? "paquete" : "ración";
+      return u;
+    },
+    // Formato del lote al dar entrada a carne, queso o embutido.
+    formatoEnvase: function (p) { return p.cuenta_por === "paquetes" || App.esPaquetesCat(p) ? "paquete" : "unidad"; }
   };
 
   function pintarActual() {

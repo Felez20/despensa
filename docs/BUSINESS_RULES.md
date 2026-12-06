@@ -10,7 +10,7 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
 - **RN-02 · El QR solo lleva el ID.** El QR contiene el texto del ID (por ejemplo `DSP-0042`) y nada más: ni direcciones web ni datos que caduquen. Así lo leen igual el iPhone, el Mudita y el lector de la Raspberry Pi.
 - **RN-03 · Los productos no se borran.** Un producto que ya no se usa se **desactiva**: desaparece del inventario, de la lista y de la hoja de QR, pero su ID no se reutiliza nunca.
 - **RN-04 · Ubicación fija.** Cada producto tiene una ubicación habitual (por ejemplo «Despensa cocina»). La hoja de QR se agrupa por ubicación.
-- **RN-05 · QR de categoría.** Fruta y Verdura tienen además un QR propio de categoría que abre la cuadrícula (ver RN-30). Su formato es `CAT-FRUTA` y `CAT-VERDURA`. Carne, Embutido y Queso no lo necesitan: cada uno es un único producto con su QR normal (RN-35 a RN-37b).
+- **RN-05 · QR de categoría.** Fruta y Verdura tienen además un QR propio de categoría que abre la cuadrícula (ver RN-30). Su formato es `CAT-FRUTA` y `CAT-VERDURA`. Carne, Embutido y Queso no lo necesitan: son categorías cuyos productos se identifican por su código de barras o su QR normal (RN-35 a RN-37b, D-43).
 
 ## 2. Cantidades
 
@@ -58,9 +58,9 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
 - **RN-32 · Temporada.** Cada fruta y verdura tiene sus meses de temporada. Solo se usan para proponer qué comprar.
 - **RN-33 · Patatas y cebollas.** Son dos productos aparte, contados pieza por pieza, cada uno con su QR, su mínimo y su línea en la lista.
 - **RN-34 · Condimentos.** Limón, ajo, perejil, cilantro, hierbabuena, albahaca y guindilla son productos normales, por unidades o paquetes, con su propio mínimo.
-- **RN-35 · Carne.** Es un único producto, «Carne», con un solo QR. Se guarda por paquetes y no se especifica qué carne es (de momento). Al dar entrada a un paquete se indica cuántas raciones da; si su código de barras ya es conocido, la app las pone sola.
-- **RN-36 · Embutido.** Un único producto, «Embutido», con un solo QR. Se guarda siempre por paquetes, también en el mínimo, el ideal y la lista; cada paquete cuenta como 1 (D-39).
-- **RN-37 · Queso.** Un único producto, «Queso», con un solo QR. Se guarda por unidades: una cuña y un paquete cuentan igual (1).
+- **RN-35 · Carne (D-43).** Es una categoría. Cada tipo de carne (pechuga de pollo, hamburguesa de ternera…) es un producto que se crea al escanear su código de barras por primera vez; en ese momento se indica si se guarda por paquetes o por unidades y cuántas raciones es cada envase. Las raciones van unidas al código de barras, porque el mismo producto puede venir en envases distintos. El stock se guarda tal cual (paquetes o unidades); la app lo convierte en raciones para el mínimo y el ideal de la categoría.
+- **RN-36 · Embutido (D-43).** Es una categoría. Cada embutido (pavo en lonchas, jamón cocido…) es un producto. Todo va en paquetes: el stock, el mínimo, el ideal y la lista; cada paquete cuenta como 1 (D-39).
+- **RN-37 · Queso (D-43).** Es una categoría que funciona como la carne, pero la medida son **cuñas**: al crear cada queso (un brie, un manchego…) se indica cuántas cuñas es cada envase. Excepción: los **quesitos** van aparte, como producto propio con su stock, mínimo e ideal en paquetes, y no cuentan para la categoría Queso (igual que patatas y cebollas respecto a Verdura).
 - **RN-37b · Paquete empezado.** Un paquete de carne o de embutido, o una cuña de queso, se resta cuando se acaba, aunque antes se haya usado una parte.
 
 ## 8. Stock mínimo y lista de la compra
@@ -69,7 +69,7 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
 - **RN-39 · Entrada automática en la lista.** Si el stock total (fresco + congelado) es **igual o menor** que el mínimo, el producto entra en la lista con la cantidad que falta hasta el ideal.
 - **RN-40 · Sin duplicados.** Un producto aparece como mucho una vez en la lista. Si ya está, se actualiza su cantidad.
 - **RN-41 · Salida automática de la lista.** Si el stock vuelve a superar el mínimo por otra vía (por ejemplo, una entrada con + o desde el inventario), la línea automática desaparece sola. Si sigue corto, se queda con la cantidad que falta.
-- **RN-42 · Objetivo por categoría.** Fruta y Verdura no tienen mínimo por producto, sino por categoría. La app suma las raciones de todos sus productos. Si el total es igual o menor que el mínimo, propone comprar hasta el óptimo. Carne, Embutido y Queso, al ser un único producto cada uno, usan su propio mínimo e ideal. Valores iniciales, editables en Ajustes:
+- **RN-42 · Objetivo por categoría.** Fruta y Verdura no tienen mínimo por producto, sino por categoría. La app suma las raciones de todos sus productos. Si el total es igual o menor que el mínimo, propone comprar hasta el óptimo. Carne, Embutido y Queso funcionan igual (D-43): sus productos no tienen mínimo propio y la app suma raciones, paquetes o cuñas de toda la categoría. Valores iniciales, editables en Ajustes:
 
   | Qué | Mínimo | Óptimo | Medida |
   |---|---|---|---|
@@ -77,7 +77,7 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
   | Fruta | 5 | 15 | raciones |
   | Carne | 2 | 6 | raciones |
   | Embutido | 0 | 2 | paquetes |
-  | Queso | 1 | 3 | cuñas o paquetes |
+  | Queso | 1 | 3 | cuñas |
 
 - **RN-43 · Propuesta de fruta y verdura.** La app propone piezas concretas de temporada hasta llegar al óptimo, variadas y empezando por las que más se compran. Se pueden quitar y añadir piezas. La app muestra las raciones previstas y avisa si la propuesta se pasa o se queda corta en más de un 20 % (si faltan 10 raciones, vale entre 8 y 12). Aparece sola al bajar del mínimo y también con el botón «Preparar compra».
 - **RN-44 · Carne, embutido y queso en la lista.** Una sola línea cada uno: «Carne: 4 raciones», «Embutido: 2 paquetes», «Queso: 2». Qué comprar exactamente se decide en la tienda.

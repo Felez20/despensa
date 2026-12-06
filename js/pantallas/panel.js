@@ -141,7 +141,7 @@
   }
 
   // En modo +: zona por defecto según la ubicación; fruta y verdura preguntan unidades o paquetes;
-  // carne y embutido preguntan las raciones del paquete (o las toman del código de barras).
+  // carne y queso usan las raciones o cuñas del código de barras (o las preguntan); embutido, paquetes.
   function prepararEntrada(p, e, base) {
     var ubi = E.ubicaciones.find(function (u) { return u.id === p.ubicacion_id; });
     base.zona = ubi && /congel/i.test(ubi.nombre) ? "congelado" : "fresco";
@@ -157,10 +157,15 @@
         });
       return;
     }
-    if (App.esCarne(p)) {
+    if (App.esPaquetesCat(p)) base.formato = "paquete";
+    if (App.esEnvase(p)) {
+      // Carne y queso (D-43): las raciones o cuñas vienen del código de barras; si no, se preguntan.
+      base.formato = App.formatoEnvase(p);
       if (e.codigo && e.codigo.raciones) { base.raciones = e.codigo.raciones; enviar(p, base); return; }
+      var cat = App.categoria(p), forma = base.formato === "paquete" ? "paquete" : "unidad";
+      var previo = (p.existencias || []).map(function (x) { return x.raciones_por_paquete; }).filter(Boolean)[0] || 2;
       U.abrirHoja('<h2>' + esc(p.nombre) + ' · +' + base.cantidad + '</h2>' +
-        '<label class="campo">Raciones por paquete' + U.contador(2) + '</label>' +
+        '<label class="campo">' + (cat.objetivo_unidad === "cuñas" ? "Cuñas" : "Raciones") + ' por ' + forma + U.contador(previo) + '</label>' +
         '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button>' +
         '<button class="boton-principal" id="ok">Añadir</button></div>', function (h) {
           U.activarContadores(h);
