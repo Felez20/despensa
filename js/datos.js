@@ -85,7 +85,7 @@
         p_raciones: o.raciones || null, p_origen: o.origen || "qr", p_codigo: o.codigo || null,
         p_dispositivo: dispositivo(), p_formato: o.formato || null
       };
-      if (o.peso) args.p_peso = o.peso;     // solo paquetes de fruta y verdura (D-44)
+      args.p_peso = o.peso || null;     // siempre: así solo encaja la versión con peso (D-44)
       return rpc("registrar_movimiento", args);
     },
     congelar: function (producto, cantidad, lote) {

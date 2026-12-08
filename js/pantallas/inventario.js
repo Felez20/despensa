@@ -15,7 +15,8 @@
     var s = U.stock(p);
     if (s.paquetes && s.unidades) return s.paquetes + (s.paquetes === 1 ? " paquete" : " paquetes") + " · " + U.cantidad(p, s.unidades) + " unid.";
     if (s.fresco && s.congelado) return U.cantidad(p, s.fresco) + " fresco · " + U.cantidad(p, s.congelado) + " congelado";
-    return nombreUbicacion(p.ubicacion_id) + (s.congelado ? " · congelado" : "");
+    var c = App.categoria(p);
+    return (c ? c.nombre : "") + (s.congelado ? " · congelado" : "");
   }
 
   function pintar() {
@@ -25,7 +26,22 @@
       return (!filtro.ubicacion || String(p.ubicacion_id) === filtro.ubicacion) &&
              (!txt || p.nombre.toLowerCase().indexOf(txt) >= 0 || p.id.toLowerCase() === txt);
     });
-    var html = lista.map(function (p) {
+    // Agrupado por ubicación, en el orden de Ajustes, y por nombre dentro de cada una.
+    var html = E.ubicaciones.map(function (u) {
+      var de = lista.filter(function (p) { return p.ubicacion_id === u.id; })
+        .sort(function (a, b) { return a.nombre.localeCompare(b.nombre); });
+      if (!de.length) return "";
+      return '<li class="tienda">' + esc(u.nombre) + ' <span>' + de.length + '</span></li>' + de.map(fila).join("");
+    }).join("");
+    raiz.querySelector(".filas").innerHTML = html ||
+      '<li class="vacio">' + (filtro.texto || filtro.ubicacion ? "Nada coincide con la búsqueda." : "No hay nada en stock. Pulsa «+» para registrar una entrada.") + '</li>';
+    var sin = E.productos.filter(function (p) { return U.stock(p).total === 0; }).length;
+    var t = raiz.querySelector("#verSinStock");
+    t.hidden = !sin;
+    t.textContent = filtro.sinStock ? "Ocultar productos sin stock" : "Ver productos sin stock (" + sin + ")";
+  }
+
+  function fila(p) {
       var s = U.stock(p);
       var clase = U.caducaPronto(p) ? "rojo" : U.enMinimo(p) ? "naranja" : "";
       return '<li class="fila ' + clase + '">' +
@@ -35,13 +51,6 @@
         '</button>' +
         '<span class="fila-cantidad">' + U.cantidad(p, s.total) + '</span>' +
       '</li>';
-    }).join("");
-    raiz.querySelector(".filas").innerHTML = html ||
-      '<li class="vacio">' + (filtro.texto || filtro.ubicacion ? "Nada coincide con la búsqueda." : "No hay nada en stock. Pulsa «+» para registrar una entrada.") + '</li>';
-    var sin = E.productos.filter(function (p) { return U.stock(p).total === 0; }).length;
-    var t = raiz.querySelector("#verSinStock");
-    t.hidden = !sin;
-    t.textContent = filtro.sinStock ? "Ocultar productos sin stock" : "Ver productos sin stock (" + sin + ")";
   }
 
   // Acceso a la cuadrícula de fruta y verdura (en el Mac se llega por aquí, sin escáner).
