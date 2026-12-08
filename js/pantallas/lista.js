@@ -59,10 +59,9 @@
   function linea1(l) {
       var esCat = l.categoria_id && !l.producto_id;
       var conPropuesta = esCat && (categoria(l.categoria_id) || {}).objetivo_medida === "raciones";
-      var detalle = conPropuesta ? "Toca para ver la propuesta de piezas" : esCat ? "Lo que prefieras de " + texto(l).toLowerCase() : l.origen === "manual" ? "Añadido a mano" : l.origen === "propuesta" ? "Propuesta" : "En el mínimo";
       return '<li class="linea' + (conPropuesta ? ' linea-propuesta" data-propuesta="' + l.id : '') + '">' +
         (conPropuesta ? '<span class="circulo-hueco"></span>' : '<button class="circulo" data-comprar="' + l.id + '" aria-label="Marcar como comprado"></button>') +
-        '<div class="linea-texto"><span class="fila-nombre">' + esc(texto(l)) + '</span><span class="fila-detalle">' + esc(detalle) + '</span></div>' +
+        '<div class="linea-texto"><span class="fila-nombre">' + esc(texto(l)) + '</span></div>' +
         (esCat ? '<div class="linea-cantidad"><span>' + l.cantidad + esc(unidad(l)) + '</span></div>' : l.cantidad != null ?
           '<div class="linea-cantidad"><button class="signo" data-signo="-" data-menos="' + l.id + '" aria-label="Menos"></button>' +
           '<span>' + l.cantidad + esc(unidad(l)) + '</span>' +
@@ -157,7 +156,7 @@
       raiz = el;
       el.innerHTML =
         '<header class="cabecera"><h1>Lista</h1><button class="boton-mas signo" data-signo="+" id="btnAnadirLista" aria-label="Añadir a la lista"></button></header>' +
-        '<ul class="filas"></ul><div class="preparar"></div>';
+        '<ul class="filas compacta"></ul><div class="preparar"></div>';
       el.querySelector(".preparar").addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-preparar]");
         if (b) abrirPropuesta(categoria(Number(b.dataset.preparar)));

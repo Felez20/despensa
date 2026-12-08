@@ -252,3 +252,24 @@ legend { font-weight: 600; padding: 0 6px; }
 .ayuda-texto li { margin: 4px 0; }
 .ayuda-tabla { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
 .ayuda-tabla th, .ayuda-tabla td { border: 1px solid var(--linea); padding: 6px; text-align: left; vertical-align: top; }
+
+/* Filas compactas (inventario y lista): una sola línea, un tercio de la altura de antes */
+.filas.compacta > li { min-height: 0; }
+.filas.compacta .fila-principal { flex-direction: row; align-items: baseline; gap: 8px; padding: 4px 16px; min-height: 0; min-width: 0; }
+.filas.compacta .fila-nombre { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filas.compacta .fila-detalle { font-size: 13px; white-space: nowrap; }
+.filas.compacta .fila-cantidad { font-size: 16px; }
+.filas.compacta .linea { padding: 2px 8px 2px 16px; gap: 8px; }
+.filas.compacta .circulo, .filas.compacta .circulo-hueco { width: 22px; height: 22px; }
+.filas.compacta .linea-texto .fila-nombre { font-size: 16px; }
+.filas.compacta .linea-cantidad button { width: 28px; height: 28px; }
+.filas.compacta .linea-cantidad span { font-size: 15px; }
+.filas.compacta .quitar { width: 28px; height: 28px; font-size: 20px; }
+.filas.compacta .tienda { padding: 10px 16px 4px; }
+
+/* iPad y Mac: dos columnas, los títulos de grupo ocupan todo el ancho */
+@media (min-width: 768px) {
+  .filas.compacta { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; border-top: 0; }
+  .filas.compacta > .tienda, .filas.compacta > .vacio { grid-column: 1 / -1; }
+}
+.filas .tienda span { margin-left: 6px; }

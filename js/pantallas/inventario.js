@@ -15,8 +15,7 @@
     var s = U.stock(p);
     if (s.paquetes && s.unidades) return s.paquetes + (s.paquetes === 1 ? " paquete" : " paquetes") + " · " + U.cantidad(p, s.unidades) + " unid.";
     if (s.fresco && s.congelado) return U.cantidad(p, s.fresco) + " fresco · " + U.cantidad(p, s.congelado) + " congelado";
-    var c = App.categoria(p);
-    return (c ? c.nombre : "") + (s.congelado ? " · congelado" : "");
+    return s.congelado ? "congelado" : "";
   }
 
   function pintar() {
@@ -26,12 +25,14 @@
       return (!filtro.ubicacion || String(p.ubicacion_id) === filtro.ubicacion) &&
              (!txt || p.nombre.toLowerCase().indexOf(txt) >= 0 || p.id.toLowerCase() === txt);
     });
-    // Agrupado por ubicación, en el orden de Ajustes, y por nombre dentro de cada una.
-    var html = E.ubicaciones.map(function (u) {
-      var de = lista.filter(function (p) { return p.ubicacion_id === u.id; })
+    // Agrupado por categoría, en el orden de Ajustes, y por nombre dentro de cada una.
+    var grupos = E.categorias.map(function (c) { return { id: c.id, nombre: c.nombre }; });
+    grupos.push({ id: null, nombre: "Sin categoría" });
+    var html = grupos.map(function (g) {
+      var de = lista.filter(function (p) { return (p.categoria_id || null) === g.id || (g.id === null && !App.categoria(p)); })
         .sort(function (a, b) { return a.nombre.localeCompare(b.nombre); });
       if (!de.length) return "";
-      return '<li class="tienda">' + esc(u.nombre) + ' <span>' + de.length + '</span></li>' + de.map(fila).join("");
+      return '<li class="tienda">' + esc(g.nombre) + ' <span>' + de.length + '</span></li>' + de.map(fila).join("");
     }).join("");
     raiz.querySelector(".filas").innerHTML = html ||
       '<li class="vacio">' + (filtro.texto || filtro.ubicacion ? "Nada coincide con la búsqueda." : "No hay nada en stock. Pulsa «+» para registrar una entrada.") + '</li>';
@@ -47,7 +48,7 @@
       return '<li class="fila ' + clase + '">' +
         '<button class="fila-principal" data-ficha="' + esc(p.id) + '">' +
           '<span class="fila-nombre">' + esc(p.nombre) + '</span>' +
-          '<span class="fila-detalle">' + esc(detalle(p)) + '</span>' +
+          (detalle(p) ? '<span class="fila-detalle">' + esc(detalle(p)) + '</span>' : '') +
         '</button>' +
         '<span class="fila-cantidad">' + U.cantidad(p, s.total) + '</span>' +
       '</li>';
@@ -170,7 +171,7 @@
         '<div class="filtros"><input type="search" id="buscar" placeholder="Buscar" autocomplete="off">' +
         '<select id="filtroUbicacion" aria-label="Ubicación"></select></div>' +
         '<div class="accesos-cuadricula" id="accesos"></div>' +
-        '<ul class="filas"></ul>' +
+        '<ul class="filas compacta"></ul>' +
         '<button class="boton-texto ver-sin-stock" id="verSinStock" hidden></button>';
       el.querySelector("#buscar").addEventListener("input", function () { filtro.texto = this.value; pintar(); });
       el.querySelector("#filtroUbicacion").addEventListener("change", function () { filtro.ubicacion = this.value; pintar(); });
