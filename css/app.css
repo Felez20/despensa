@@ -6,6 +6,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* Sin zoom al tocar dos veces (Safari en iPhone y iPad) */
+html, body, * { touch-action: manipulation; }
 body { font-family: -apple-system, system-ui, sans-serif; font-size: 17px; color: var(--negro); background: var(--fondo);
        -webkit-text-size-adjust: 100%; }
 [hidden] { display: none !important; }
