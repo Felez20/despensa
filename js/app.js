@@ -20,6 +20,7 @@
         App.estadoConexion = "Conectado · " + r[0].length + " productos, " + r[1].length + " categorías, " + r[2].length + " ubicaciones.";
         pintarActual();
         pintarCaducidad();
+        if (App.caducidades) App.caducidades.pintar();
       }).catch(function (e) {
         App.estadoConexion = "Sin conexión con la base de datos (" + U.mensajeError(e) + ").";
         pintarActual();

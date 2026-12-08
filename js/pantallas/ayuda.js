@@ -82,7 +82,8 @@
 
     ["Congelar y caducidades",
      "<ul><li>No compráis congelados (salvo las pizzas, en la categoría Congelados). El botón <strong>Congelar</strong> de la ficha pasa a «congelado» lo que tú congelas: pan, elaboraciones… El stock no cambia; solo se apunta la fecha.</li>" +
-     "<li>Si hay fresco y congelado del mismo producto, la app pregunta de cuál restar.</li></ul>"],
+     "<li>Si hay fresco y congelado del mismo producto, la app pregunta de cuál restar.</li>" +
+     "<li>La palabra <strong>Caducidad</strong> del panel se pone en rojo si algo caduca en 3 días o menos. Tócala para ver todos los lotes con fecha, del más próximo al más lejano: <span style=\"color:#ff3b30\">rojo</span> 3 días o menos, <span style=\"color:#b38600\">amarillo</span> 8 días o menos, negro el resto. Toca uno para abrir su ficha.</li></ul>"],
 
     ["Etiquetas QR",
      "<ul><li>Las etiquetas son de 70 × 34 mm, 24 por hoja A4. Se imprimen a tamaño real (100 %), sin «Ajustar a la página».</li>" +

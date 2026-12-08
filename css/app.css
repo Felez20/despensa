@@ -273,3 +273,9 @@ legend { font-weight: 600; padding: 0 6px; }
   .filas.compacta > .tienda, .filas.compacta > .vacio { grid-column: 1 / -1; }
 }
 .filas .tienda span { margin-left: 6px; }
+
+/* Caducidades: amarillo legible sobre blanco */
+.fila.amarillo .fila-nombre, .fila.amarillo .fila-detalle { color: #b38600; }
+.fila.rojo .fila-detalle { color: var(--rojo); }
+.caducidades .filas { max-width: 900px; margin: 0 auto; }
+.caducidades .filas.compacta .fila-principal { flex-direction: column; align-items: flex-start; gap: 0; }

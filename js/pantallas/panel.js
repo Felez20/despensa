@@ -300,7 +300,7 @@
       $("#modoIzq").addEventListener("click", cambiarModo);
       $("#modoDer").addEventListener("click", cambiarModo);
       $("#botonCentral").addEventListener("click", cambiarModo);   // el botón redondo solo cambia − / +
-      $("#avisoCaducidad").addEventListener("click", function () { U.aviso("La pantalla de caducidades llegará más adelante."); });
+      $("#avisoCaducidad").addEventListener("click", function () { App.caducidades.abrir(); });
       window.addEventListener("online", actualizarBoton);
       window.addEventListener("offline", actualizarBoton);
       pintarControles();
