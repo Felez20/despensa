@@ -148,11 +148,32 @@
     if (base.zona === "fresco" && $("#cad").value) base.caducidad = $("#cad").value;
 
     if (App.esRaciones(p)) {
+      // Fruta y verdura (D-44): cada pieza se compra como dice su ficha. Un código de barras es
+      // siempre un paquete, con el peso guardado en ese código (se pregunta la primera vez).
+      var paquete = function (pesoGuardado, alPreguntar) {
+        base.formato = "paquete";
+        if (pesoGuardado) { base.peso = pesoGuardado; enviar(p, base); return; }
+        App.pedirPeso(p, App.pesoHabitual(p), function (g) { base.peso = g; if (alPreguntar) alPreguntar(g); enviar(p, base); });
+      };
+      if (e.codigo) {
+        paquete(e.codigo.peso_gramos, function (g) {
+          e.codigo.peso_gramos = g;
+          Datos.editarCodigo(e.codigo.codigo, { peso_gramos: g }).catch(function () {});
+        });
+        return;
+      }
+      var formas = App.formas(p);
+      if (formas === "unidades") { base.formato = "unidad"; enviar(p, base); return; }
+      if (formas === "paquetes") { paquete(null); return; }
       U.abrirHoja('<h2>' + esc(p.nombre) + ' · +' + base.cantidad + '</h2><div class="segmentos grandes">' +
         '<button data-f="unidad">Unidades</button><button data-f="paquete">Paquetes</button></div>' +
         '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button></div>', function (h) {
           h.querySelectorAll("[data-f]").forEach(function (b) {
-            b.addEventListener("click", function () { U.cerrarHoja(); base.formato = b.dataset.f; enviar(p, base); });
+            b.addEventListener("click", function () {
+              U.cerrarHoja();
+              if (b.dataset.f === "paquete") paquete(null);
+              else { base.formato = "unidad"; enviar(p, base); }
+            });
           });
         });
       return;

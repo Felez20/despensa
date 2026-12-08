@@ -79,12 +79,14 @@
     // ---------- Movimientos (siempre por las funciones de la base de datos) ----------
     // o: { producto, tipo, cantidad, zona, lote, caducidad, raciones, origen, codigo, formato }
     registrar: function (o) {
-      return rpc("registrar_movimiento", {
+      var args = {
         p_producto: o.producto, p_tipo: o.tipo, p_cantidad: o.cantidad,
         p_zona: o.zona || null, p_lote: o.lote || null, p_caducidad: o.caducidad || null,
         p_raciones: o.raciones || null, p_origen: o.origen || "qr", p_codigo: o.codigo || null,
         p_dispositivo: dispositivo(), p_formato: o.formato || null
-      });
+      };
+      if (o.peso) args.p_peso = o.peso;     // solo paquetes de fruta y verdura (D-44)
+      return rpc("registrar_movimiento", args);
     },
     congelar: function (producto, cantidad, lote) {
       return rpc("congelar", { p_producto: producto, p_cantidad: cantidad, p_lote: lote || null, p_dispositivo: dispositivo() });

@@ -25,6 +25,12 @@
     return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
   }
 
+  function tiendasConocidas() {
+    var t = {};
+    E.productos.concat(E.categorias).forEach(function (x) { if (x.tienda) t[x.tienda] = 1; });
+    return Object.keys(t).sort();
+  }
+
   // ---------- Ficha ----------
   function abrir(id) {
     var p = porId(E.productos, id);
@@ -55,16 +61,19 @@
         '<p class="gris">' + esc(cat.nombre) + ' · ' + esc(ubi.nombre) + '</p>' +
         (App.esRaciones(p) && s.paquetes
           ? '<p class="stock-grande">' + s.paquetes + '<small> paq.</small>' + (s.unidades ? ' · ' + U.cantidad(p, s.unidades) + '<small> unid.</small>' : "") + '</p>'
-          : '<p class="stock-grande">' + U.cantidad(p, s.total) + '<small> ' + (p.cuenta_por === "paquetes" ? "paquetes" : "unidades") + '</small></p>') +
+          : '<p class="stock-grande">' + U.cantidad(p, s.total) + '<small> ' + (p.cuenta_por === "paquetes" ? "paquetes" : p.nombre_unidad || "unidades") + '</small></p>') +
         (App.esEnvase(p) ? '<p class="gris">' + s.medida + ' ' + uObj(s.medida) + ' en total</p>' : "") +
         '<h2>Existencias</h2><ul class="lotes">' + htmlLotes + '</ul>' +
         '<p class="nota">Los botones − y + corrigen errores (ajuste manual). Para registrar una compra usa el + del inventario o el escáner.</p>' +
         (s.fresco ? '<button class="boton-secundario ancho" id="btnCongelar">Congelar</button>' : "") +
         '<h2>Reposición</h2>' +
-        '<p>' + (cat.objetivo_medida === "raciones" ? "Cuenta para el objetivo de " + esc(cat.nombre) + " (" + (p.raciones_por_unidad || 0) + " rac. por unidad)"
+        '<p>' + (p.cuenta_aparte ? (p.minimo != null ? "Va aparte: mínimo " + p.minimo + " · ideal " + (p.ideal != null ? p.ideal : "—") : "Va aparte, sin mínimo")
+                 : cat.objetivo_medida === "raciones" ? "Cuenta para el objetivo de " + esc(cat.nombre) + " (" + (p.raciones_por_unidad || 0) + " rac. por unidad)"
                  : cat.objetivo_medida ? "Va por categoría: " + esc(cat.nombre) + " pide mínimo " + cat.objetivo_minimo + " e ideal " + cat.objetivo_optimo + " " + uObj(cat.objetivo_optimo)
                  : p.minimo != null ? "Mínimo " + p.minimo + " · ideal " + (p.ideal != null ? p.ideal : "—")
-                 : "Sin mínimo") + '</p>' +
+                 : "Sin mínimo") +
+          (p.multiplo_compra > 1 ? " · se compra de " + p.multiplo_compra + " en " + p.multiplo_compra : "") +
+          (p.tienda || cat.tienda ? " · " + esc(p.tienda || cat.tienda) : "") + '</p>' +
         '<button class="boton-secundario ancho" id="btnLista">Añadir a la lista</button>' +
         '<h2>Códigos de barras</h2><ul class="lotes" id="codigos"><li class="nota">Cargando…</li></ul>' +
         '<h2>Código QR</h2>' +
@@ -194,6 +203,11 @@
         '<label class="campo">Nombre<input id="f_nombre" required value="' + esc(p.nombre || "") + '"></label>' +
         '<label class="campo">Categoría<select id="f_cat">' + opts(E.categorias, p.categoria_id) + '</select></label>' +
         '<label class="campo">Ubicación<select id="f_ubi">' + opts(E.ubicaciones, p.ubicacion_id) + '</select></label>' +
+        // Tienda (D-44): la lista de la compra se agrupa por tiendas.
+        '<label class="campo">Dónde se compra<input id="f_tienda" list="tiendas" value="' + esc(p.tienda || "") + '" placeholder="Supermercado, Frutería…"></label>' +
+        '<datalist id="tiendas">' + tiendasConocidas().map(function (t) { return '<option value="' + esc(t) + '">'; }).join("") + '</datalist>' +
+        '<label class="campo" id="lblNombreUnidad">Nombre de la unidad (opcional)<input id="f_nu" value="' + esc(p.nombre_unidad || "") + '" placeholder="botellas, latas, botes…"></label>' +
+        '<label class="campo" id="lblMultiplo">Se compra de … en … (por ejemplo, 6)<input id="f_mult" type="number" inputmode="numeric" min="1" value="' + (p.multiplo_compra || 1) + '"></label>' +
         '<div class="campo" id="campoCuenta">Se cuenta por<div class="segmentos">' +
           '<button type="button" data-cuenta="unidades">Unidades</button><button type="button" data-cuenta="paquetes">Paquetes</button></div></div>' +
         '<label class="campo" id="lblUpp">Unidades por paquete (opcional)<input id="f_upp" type="number" inputmode="numeric" min="1" value="' + (p.unidades_por_paquete || "") + '"></label>' +
@@ -203,6 +217,9 @@
           '<label class="campo">Ideal<input id="f_ideal" type="number" inputmode="numeric" min="0" value="' + (p.ideal != null ? p.ideal : "") + '"></label>' +
         '</div>' +
         '<fieldset class="solo-raciones"><legend>Fruta y verdura</legend>' +
+          '<div class="campo">Se compra por<div class="segmentos">' +
+            '<button type="button" data-formas="unidades">Unidades</button><button type="button" data-formas="paquetes">Paquetes</button><button type="button" data-formas="ambos">Las dos</button></div></div>' +
+          '<label class="campo-check"><input type="checkbox" id="f_aparte"' + (p.cuenta_aparte ? " checked" : "") + '> Va aparte: tiene su propio mínimo y no cuenta para las raciones de la categoría</label>' +
           '<label class="campo">Raciones por unidad<input id="f_rac" type="number" inputmode="decimal" step="0.001" min="0" value="' + (p.raciones_por_unidad || "") + '"></label>' +
           '<label class="campo">Grupo de la cuadrícula<input id="f_grupo" value="' + esc(p.grupo || "") + '"></label>' +
           '<label class="campo-check"><input type="checkbox" id="f_cuartos"' + (p.admite_cuartos ? " checked" : "") + '> Se registra entera, por mitades o por cuartos</label>' +
@@ -231,11 +248,17 @@
       var r = cat.objetivo_medida === "raciones";
       c.querySelector(".solo-raciones").hidden = !r;
       c.querySelector("#campoCuenta").hidden = r || cat.objetivo_medida === "paquetes";   // fruta y verdura: unidades y paquetes (D-38); embutido: paquetes
-      c.querySelector("#campoMinimo").hidden = !!cat.objetivo_medida;   // con objetivo, el mínimo va por categoría (D-43)
+      c.querySelector("#campoMinimo").hidden = !!cat.objetivo_medida && !(r && c.querySelector("#f_aparte").checked);   // con objetivo, el mínimo va por categoría (D-43)
+      c.querySelector("#lblNombreUnidad").hidden = !!cat.objetivo_medida;
       c.querySelector("#lblUpp").hidden = cat.objetivo_medida === "envase" || cat.objetivo_medida === "paquetes";
       c.querySelector("#lblUpp").firstChild.textContent = r ? "Unidades por paquete estándar (solo para calcular raciones)" : "Unidades por paquete (opcional)";
     }
     c.querySelector("#f_cat").addEventListener("change", verRaciones);
+    c.querySelector("#f_aparte").addEventListener("change", verRaciones);
+    var formas = App.formas(p);
+    function marcarFormas() { c.querySelectorAll("[data-formas]").forEach(function (b) { b.classList.toggle("activo", b.dataset.formas === formas); }); }
+    marcarFormas();
+    c.querySelectorAll("[data-formas]").forEach(function (b) { b.addEventListener("click", function () { formas = b.dataset.formas; marcarFormas(); }); });
     verRaciones();
 
     function entero(sel) {
@@ -248,12 +271,17 @@
       var nombre = c.querySelector("#f_nombre").value.trim();
       if (!nombre) { err.textContent = "Falta el nombre."; return; }
       var catId = Number(c.querySelector("#f_cat").value);
-      var catSel = porId(E.categorias, catId), esRaciones = catSel.objetivo_medida === "raciones", conObjetivo = !!catSel.objetivo_medida;
+      var catSel = porId(E.categorias, catId), esRaciones = catSel.objetivo_medida === "raciones";
+      var aparte = esRaciones && c.querySelector("#f_aparte").checked, conObjetivo = !!catSel.objetivo_medida && !aparte;
       if (catSel.objetivo_medida === "paquetes") cuenta = "paquetes";
       var datos = {
         nombre: nombre, categoria_id: catId, ubicacion_id: Number(c.querySelector("#f_ubi").value),
         cuenta_por: esRaciones ? "unidades" : cuenta, unidades_por_paquete: entero("#f_upp") || null,
         minimo: conObjetivo ? null : entero("#f_min"), ideal: conObjetivo ? null : entero("#f_ideal"),
+        tienda: c.querySelector("#f_tienda").value.trim() || null,
+        nombre_unidad: catSel.objetivo_medida ? null : (c.querySelector("#f_nu").value.trim() || null),
+        multiplo_compra: Math.max(1, entero("#f_mult") || 1),
+        formas: esRaciones ? formas : null, cuenta_aparte: aparte,
         raciones_por_unidad: esRaciones ? (Number(c.querySelector("#f_rac").value) || null) : null,
         grupo: esRaciones ? (c.querySelector("#f_grupo").value.trim() || null) : null,
         admite_cuartos: esRaciones && c.querySelector("#f_cuartos").checked,

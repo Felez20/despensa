@@ -45,6 +45,36 @@
       if (n === 1) u = u === "cuñas" ? "cuña" : u === "paquetes" ? "paquete" : "ración";
       return u;
     },
+    // Fruta y verdura (D-44): cómo se compra cada pieza: 'unidades', 'paquetes' o 'ambos'.
+    formas: function (p) { return p.formas || "ambos"; },
+    // Raciones de un lote de fruta o verdura: el paquete con peso cuenta peso ÷ gramos por ración.
+    racionesLote: function (p, e) {
+      if (e.formato === "paquete" && e.peso_paquete) {
+        var c = App.categoria(p);
+        return e.cantidad * e.peso_paquete / ((c && c.gramos_racion) || 150);
+      }
+      var r = (p.raciones_por_unidad || 0) * e.cantidad * (e.formato === "paquete" ? (p.unidades_por_paquete || 1) : 1);
+      return p.admite_cuartos ? r / 4 : r;
+    },
+    // Peso del último paquete que entró, para proponerlo.
+    pesoHabitual: function (p) {
+      return (p.existencias || []).map(function (x) { return x.peso_paquete; }).filter(Boolean)[0] || null;
+    },
+    // Pregunta el peso de un paquete de fruta o verdura (en gramos).
+    pedirPeso: function (p, inicial, listo) {
+      U.abrirHoja('<h2>' + U.esc(p.nombre) + ' · paquete</h2>' +
+        '<label class="campo">Peso del paquete (gramos)<input id="peso" type="number" inputmode="numeric" min="1" value="' + (inicial || "") + '" placeholder="Por ejemplo, 500"></label>' +
+        '<p class="nota">Sirve para calcular las raciones. Se guarda en su código de barras, si lo tiene.</p><p class="error"></p>' +
+        '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button><button class="boton-principal" id="okPeso">Aceptar</button></div>', function (h) {
+          var i = h.querySelector("#peso");
+          setTimeout(function () { i.focus(); }, 50);
+          h.querySelector("#okPeso").addEventListener("click", function () {
+            var g = Math.round(Number(i.value));
+            if (!(g > 0)) { h.querySelector(".error").textContent = "Escribe el peso en gramos."; return; }
+            U.cerrarHoja(); listo(g);
+          });
+        });
+    },
     // Formato del lote al dar entrada a carne, queso o embutido.
     formatoEnvase: function (p) { return p.cuenta_por === "paquetes" || App.esPaquetesCat(p) ? "paquete" : "unidad"; }
   };

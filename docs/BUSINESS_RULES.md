@@ -96,3 +96,11 @@ Cada regla tiene un código (`RN-xx`) para poder citarla en los requisitos y en 
 - **RN-51 · Solo dos cuentas.** Solo pueden leer o escribir las dos cuentas de la casa. El registro de cuentas nuevas está cerrado.
 - **RN-52 · Sin conexión.** Sin Internet se puede consultar el último inventario y la lista guardados en el dispositivo, pero no se registran movimientos. La app lo avisa claramente.
 - **RN-53 · Exportar.** Desde Ajustes se puede exportar todo a un archivo. Se recomienda hacerlo una vez al mes.
+
+## Cambios del 8/12 (D-44)
+- **RN-50 · Tienda.** Cada producto tiene una tienda («Dónde se compra»); las líneas de categoría usan la de su categoría (Fruta y Verdura: Frutería; Carne: Carnicería; Pescado: Pescadería; Queso y Embutido: Charcutería). La lista se agrupa por tiendas; lo escrito a mano va en «Otros».
+- **RN-51 · Múltiplo de compra.** La cantidad de la lista se redondea hacia arriba al múltiplo del producto: cantidad = ⌈(ideal − stock) / múltiplo⌉ × múltiplo. Leche, Actimel y huevos: 6.
+- **RN-52 · Nombre de la unidad.** Botellas, latas, botes, cabezas… solo cambian cómo se muestra; todas cuentan 1. Fuera de la fruta y la verdura, unidad y paquete valen lo mismo (1).
+- **RN-53 · Fruta y verdura por formas.** Cada pieza se compra solo por unidades, solo por paquetes o de las dos formas, según su ficha. Un código de barras es siempre un paquete. El paquete vale peso ÷ gramos por ración de su categoría; el peso se indica una vez por código de barras y se recuerda.
+- **RN-54 · Piezas aparte.** Tomate y aguacate tienen mínimo e ideal propios y no suman a las raciones de Verdura y Fruta (igual que patatas y cebollas).
+- **RN-55 · Pescado y Congelados.** Pescado funciona igual que la carne (raciones por código de barras; objetivo inicial 2–6). Congelados es una categoría normal; de momento solo pizzas (unidades, mínimo 1, ideal 3).

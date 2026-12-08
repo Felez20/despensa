@@ -68,8 +68,9 @@
     var esEnvase = App.esEnvase(p), cat = App.categoria(p);
     var previo = (p.existencias || []).map(function (x) { return x.raciones_por_paquete; }).filter(Boolean)[0] || 2;
     var congeladoPorDefecto = /congel/i.test(nombreUbicacion(p.ubicacion_id));
-    // Fruta y verdura: por unidades o por paquetes (D-38). Un paquete suma sus unidades.
-    var porPaquete = App.esRaciones(p) && (p.unidades_por_paquete || 1) > 1;
+    // Fruta y verdura (D-44): como diga su ficha; si admite las dos formas, se elige. El paquete pide su peso.
+    var fv = App.esRaciones(p), formas = fv ? App.formas(p) : null;
+    var porPaquete = formas === "ambos";
     U.abrirHoja(
       '<h2>Añadir · ' + esc(p.nombre) + '</h2>' +
       (porPaquete ? '<div class="segmentos" id="forma"><button type="button" data-forma="unidad" class="activo">Unidades</button>' +
@@ -80,17 +81,21 @@
         '<button type="button" data-zona="congelado" class="' + (congeladoPorDefecto ? "activo" : "") + '">Congelado</button>' +
       '</div>' +
       (esEnvase ? '<label class="campo">' + (cat.objetivo_unidad === "cuñas" ? "Cuñas" : "Raciones") + ' por ' + (App.formatoEnvase(p) === "paquete" ? "paquete" : "unidad") + U.contador(previo) + '</label>' : "") +
+      (fv ? '<label class="campo" id="campoPeso">Peso del paquete (gramos)<input id="pesoEntrada" type="number" inputmode="numeric" min="1" value="' + (App.pesoHabitual(p) || "") + '"></label>' : "") +
       '<label class="campo campo-caducidad">Caducidad (opcional)<input type="date" id="cad"></label>' +
       '<div class="botones"><button type="button" class="boton-secundario" data-cerrar>Cancelar</button>' +
       '<button type="button" class="boton-principal" id="btnAnadir">Añadir</button></div>',
       function (h) {
         U.activarContadores(h);
         var zona = congeladoPorDefecto ? "congelado" : "fresco";
-        var formato = "unidad";
+        var formato = formas === "paquetes" ? "paquete" : "unidad";
+        function verPeso() { var c = h.querySelector("#campoPeso"); if (c) c.hidden = formato !== "paquete"; }
+        verPeso();
         h.querySelectorAll("[data-forma]").forEach(function (b) {
           b.addEventListener("click", function () {
             formato = b.dataset.forma;
             h.querySelectorAll("[data-forma]").forEach(function (x) { x.classList.toggle("activo", x === b); });
+            verPeso();
           });
         });
         function verCad() { h.querySelector(".campo-caducidad").hidden = zona !== "fresco"; }
@@ -105,15 +110,17 @@
         h.querySelector("#btnAnadir").addEventListener("click", function () {
           var contadores = h.querySelectorAll(".contador output");
           var n = Number(contadores[0].textContent);
+          var peso = fv && formato === "paquete" ? Math.round(Number(h.querySelector("#pesoEntrada").value)) || null : null;
+          if (fv && formato === "paquete" && !peso) { U.aviso("Falta el peso del paquete"); return; }
           this.disabled = true;
           Datos.registrar({
             producto: id, tipo: "compra", cantidad: n, zona: zona,
             caducidad: zona === "fresco" ? h.querySelector("#cad").value : null,
             raciones: esEnvase ? Number(contadores[1].textContent) : null,
-            origen: "inventario", formato: porPaquete ? formato : (esEnvase || App.esPaquetesCat(p)) ? App.formatoEnvase(p) : null
+            origen: "inventario", peso: peso, formato: fv ? formato : (esEnvase || App.esPaquetesCat(p)) ? App.formatoEnvase(p) : null
           }).then(function (r) {
             U.cerrarHoja();
-            U.aviso("+" + U.cantidad(p, n) + (porPaquete && formato === "paquete" ? (n === 1 ? " paquete" : " paquetes") : "") + " · " + p.nombre);
+            U.aviso("+" + U.cantidad(p, n) + (fv && formato === "paquete" ? (n === 1 ? " paquete" : " paquetes") : "") + " · " + p.nombre);
             App.recargar();
           }).catch(function (e) { U.aviso(U.mensajeError(e)); this.disabled = false; }.bind(this));
         });

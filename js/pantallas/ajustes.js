@@ -24,11 +24,13 @@
       '<ul class="filas">' + (ubis || '<li class="vacio">Sin ubicaciones.</li>') + '</ul>' +
       '<h2 class="apartado">Categorías y objetivos <button class="boton-texto" id="nuevaCat">Añadir</button></h2>' +
       '<ul class="filas">' + (cats || '<li class="vacio">Sin categorías.</li>') + '</ul>' +
+      '<h2 class="apartado">Ayuda</h2>' +
+      '<div class="bloque"><button id="btnAyuda" class="boton-secundario ancho">Cómo funciona la app</button></div>' +
       '<h2 class="apartado">Cuenta</h2>' +
       '<div class="bloque"><p>Has entrado como <strong>' + esc(App.usuario) + '</strong> desde <strong>' + esc(Datos.dispositivo()) + '</strong>.</p>' +
       '<p class="gris">' + esc(App.estadoConexion) + '</p>' +
       '<button id="btnSalir" class="boton-secundario">Cerrar sesión</button></div>' +
-      '<p class="nota bloque">Próximamente: importar productos, hoja de códigos QR y exportar.</p>';
+      '<p class="nota bloque">Próximamente: hoja de etiquetas QR y exportar.</p>';
 
     raiz.querySelector("#nuevaUbi").addEventListener("click", function () { editarUbicacion({}); });
     raiz.querySelector("#nuevaCat").addEventListener("click", function () { editarCategoria({}); });
@@ -39,6 +41,7 @@
       b.addEventListener("click", function () { editarCategoria(E.categorias.find(function (c) { return c.id === Number(b.dataset.cat); })); });
     });
     raiz.querySelector("#btnSalir").addEventListener("click", function () { Datos.salir(); });
+    raiz.querySelector("#btnAyuda").addEventListener("click", function () { App.ayuda.abrir(); });
   }
 
   function guardarCon(fn, h) {
@@ -70,6 +73,7 @@
     U.abrirHoja('<h2>' + (c.id ? "Categoría" : "Nueva categoría") + '</h2>' +
       '<label class="campo">Nombre<input id="n" value="' + esc(c.nombre || "") + '"></label>' +
       '<label class="campo">Orden<input id="o" type="number" inputmode="numeric" value="' + (c.orden || 0) + '"></label>' +
+      '<label class="campo">Dónde se compra (para las líneas de la categoría)<input id="t" value="' + esc(c.tienda || "") + '" placeholder="Frutería, Carnicería…"></label>' +
       (raciones ?
         '<div class="fila-campos"><label class="campo">Mínimo (' + u + ')<input id="mn" type="number" inputmode="numeric" min="0" value="' + c.objetivo_minimo + '"></label>' +
         '<label class="campo">Óptimo (' + u + ')<input id="op" type="number" inputmode="numeric" min="0" value="' + c.objetivo_optimo + '"></label></div>' +
@@ -80,7 +84,7 @@
         h.querySelector("#ok").addEventListener("click", function () {
           var nombre = h.querySelector("#n").value.trim();
           if (!nombre) { h.querySelector(".error").textContent = "Falta el nombre."; return; }
-          var datos = { id: c.id, nombre: nombre, orden: Number(h.querySelector("#o").value) || 0 };
+          var datos = { id: c.id, nombre: nombre, orden: Number(h.querySelector("#o").value) || 0, tienda: h.querySelector("#t").value.trim() || null };
           if (raciones) {
             datos.objetivo_minimo = Math.max(0, Math.round(Number(h.querySelector("#mn").value) || 0));
             datos.objetivo_optimo = Math.max(datos.objetivo_minimo, Math.round(Number(h.querySelector("#op").value) || 0));

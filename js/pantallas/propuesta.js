@@ -7,13 +7,18 @@
   var capa, cat, faltan, piezas, alTerminar;
 
   function prod(id) { return E.productos.find(function (p) { return p.id === id; }); }
-  function productosCat() { return E.productos.filter(function (p) { return p.categoria_id === cat.id && p.activo !== false; }); }
+  function productosCat() { return E.productos.filter(function (p) { return p.categoria_id === cat.id && p.activo !== false && !p.cuenta_aparte; }); }
   function deTemporada(p) { var mes = new Date().getMonth() + 1; return !p.temporada || !p.temporada.length || p.temporada.indexOf(mes) >= 0; }
-  function racUnidad(p) { return Number(p.raciones_por_unidad) || 1; }
-  function racionesLote(p, e) {
-    var r = (p.raciones_por_unidad || 0) * e.cantidad * (e.formato === "paquete" ? (p.unidades_por_paquete || 1) : 1);
-    return p.admite_cuartos ? r / 4 : r;
+  // Lo que vale cada pieza propuesta: una unidad o, si solo se compra en paquetes, un paquete (D-44).
+  function racUnidad(p) {
+    if (App.formas(p) === "paquetes") {
+      var g = App.pesoHabitual(p);
+      return g ? g / ((cat.gramos_racion) || 150) : (Number(p.raciones_por_unidad) || 1) * (p.unidades_por_paquete || 1);
+    }
+    return Number(p.raciones_por_unidad) || 1;
   }
+  function forma(p, n) { return App.formas(p) === "paquetes" ? (n === 1 ? " paquete" : " paquetes") : ""; }
+  function racionesLote(p, e) { return App.racionesLote(p, e); }
   function enCasa() {
     return productosCat().reduce(function (s, p) {
       return s + (p.existencias || []).reduce(function (a, e) { return a + racionesLote(p, e); }, 0);
@@ -55,7 +60,7 @@
         '<div class="linea-texto"><span class="fila-nombre">' + esc(p.nombre) + '</span><span class="fila-detalle">' +
         rac(x.n * racUnidad(p)) + '</span></div>' +
         '<div class="linea-cantidad"><button class="signo" data-signo="-" data-menos="' + esc(p.id) + '" aria-label="Menos"></button>' +
-        '<span>' + x.n + '</span><button class="signo" data-signo="+" data-mas="' + esc(p.id) + '" aria-label="Más"></button></div>' +
+        '<span>' + x.n + forma(p, x.n) + '</span><button class="signo" data-signo="+" data-mas="' + esc(p.id) + '" aria-label="Más"></button></div>' +
         '<button class="quitar" data-quitar="' + esc(p.id) + '" aria-label="Quitar">×</button></li>';
     }).join("") || '<li class="vacio">No hay piezas. Añade alguna.</li>';
   }

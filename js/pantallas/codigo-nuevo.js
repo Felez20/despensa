@@ -20,6 +20,8 @@
       '</div>' +
       '<label class="campo">Marca<input id="marca" placeholder="Por ejemplo, Hacendado"></label>' +
       // Carne y queso (D-43): cómo se guarda y cuántas raciones o cuñas es cada envase de este código.
+      // Fruta y verdura (D-44): el código de barras es un paquete; su peso da las raciones.
+      '<label class="campo" id="bloquePeso" hidden>Peso del paquete (gramos)<input id="pesoCod" type="number" inputmode="numeric" min="1" placeholder="Por ejemplo, 500"></label>' +
       '<div id="bloqueEnvase" hidden>' +
         '<div class="campo" id="campoForma">Se guarda por<div class="segmentos">' +
           '<button type="button" data-forma="paquetes" class="activo">Paquetes</button><button type="button" data-forma="unidades">Unidades</button></div></div>' +
@@ -47,6 +49,7 @@
     }
     function actualizarEnvase() {
       var c = catActual(), envase = !!c && c.objetivo_medida === "envase";
+      h.querySelector("#bloquePeso").hidden = !(c && c.objetivo_medida === "raciones");
       h.querySelector("#bloqueEnvase").hidden = !envase;
       if (!envase) return;
       h.querySelector("#campoForma").hidden = !!elegido;
@@ -105,6 +108,7 @@
       var marca = h.querySelector("#marca").value.trim() || null;
       var paso, c = catActual();
       var raciones = h.querySelector("#bloqueEnvase").hidden ? null : U.valorContador(h, "#bloqueEnvase .contador");
+      var peso = h.querySelector("#bloquePeso").hidden ? null : (Math.round(Number(h.querySelector("#pesoCod").value)) || null);
       if (elegido) {
         paso = Promise.resolve(elegido);
       } else if (!h.querySelector("#nuevo").hidden) {
@@ -116,7 +120,7 @@
       } else { err.textContent = "Elige un producto o crea uno nuevo."; return; }
       boton.disabled = true;
       paso.then(function (prod) {
-        return Datos.guardarCodigo({ codigo: codigo, producto_id: prod.id, marca: marca, suma_por_escaneo: n, raciones: raciones })
+        return Datos.guardarCodigo({ codigo: codigo, producto_id: prod.id, marca: marca, suma_por_escaneo: n, raciones: raciones, peso_gramos: peso })
           .then(function (cb) { return App.recargar().then(function () { return [prod, cb]; }); });
       }).then(function (r) {
         U.cerrarHoja();

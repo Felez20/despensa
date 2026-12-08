@@ -21,8 +21,9 @@
     if (l.categoria_id && !l.producto_id) return " " + App.unidadObjetivo(categoria(l.categoria_id), l.cantidad);
     var p = l.producto_id && prod(l.producto_id);
     if (!p) return "";
+    if (App.esRaciones(p)) return App.formas(p) === "paquetes" ? (l.cantidad === 1 ? " paquete" : " paquetes") : (l.cantidad === 1 ? " unidad" : " unidades");
     if (p.cuenta_por === "paquetes") return l.cantidad === 1 ? " paquete" : " paquetes";
-    if (App.esRaciones(p)) return l.cantidad === 1 ? " unidad" : " unidades";
+    if (p.nombre_unidad) return " " + p.nombre_unidad;
     return "";
   }
 
@@ -32,10 +33,30 @@
       .catch(function (e) { raiz.querySelector(".filas").innerHTML = '<li class="error">' + esc(U.mensajeError(e)) + '</li>'; });
   }
 
+  // Tienda de cada línea (D-44): la del producto o la de la categoría; lo escrito a mano va en «Otros».
+  function tienda(l) {
+    var p = l.producto_id && prod(l.producto_id);
+    if (p) return p.tienda || (categoria(p.categoria_id) || {}).tienda || "Otros";
+    if (l.categoria_id) return (categoria(l.categoria_id) || {}).tienda || "Otros";
+    return "Otros";
+  }
+
   function pintar() {
     var orden = function (l) { return l.categoria_id && !l.producto_id ? 0 : l.producto_id ? 1 : 2; };
     var ls = lineas.slice().sort(function (a, b) { return orden(a) - orden(b) || texto(a).localeCompare(texto(b)); });
-    raiz.querySelector(".filas").innerHTML = ls.map(function (l) {
+    var tiendas = [];
+    ls.forEach(function (l) { var t = tienda(l); if (tiendas.indexOf(t) < 0) tiendas.push(t); });
+    tiendas.sort(function (a, b) { return (a === "Otros") - (b === "Otros") || a.localeCompare(b); });
+    raiz.querySelector(".filas").innerHTML = tiendas.map(function (t) {
+      var del = ls.filter(function (l) { return tienda(l) === t; });
+      return '<li class="tienda">' + esc(t) + ' <span>' + del.length + '</span></li>' + del.map(linea1).join("");
+    }).join("") || '<li class="vacio">No falta nada.</li>';
+    // «Preparar compra» de fruta y verdura aunque no haya bajado del mínimo (RN-43).
+    raiz.querySelector(".preparar").innerHTML = E.categorias.filter(function (c) { return c.objetivo_medida === "raciones"; })
+      .map(function (c) { return '<button class="boton-secundario" data-preparar="' + c.id + '">Preparar compra · ' + esc(c.nombre) + '</button>'; }).join("");
+  }
+
+  function linea1(l) {
       var esCat = l.categoria_id && !l.producto_id;
       var conPropuesta = esCat && (categoria(l.categoria_id) || {}).objetivo_medida === "raciones";
       var detalle = conPropuesta ? "Toca para ver la propuesta de piezas" : esCat ? "Lo que prefieras de " + texto(l).toLowerCase() : l.origen === "manual" ? "Añadido a mano" : l.origen === "propuesta" ? "Propuesta" : "En el mínimo";
@@ -48,10 +69,6 @@
           '<button class="signo" data-signo="+" data-mas="' + l.id + '" aria-label="Más"></button></div>' : "") +
         '<button class="quitar" data-quitar="' + l.id + '" aria-label="Quitar de la lista">×</button>' +
       '</li>';
-    }).join("") || '<li class="vacio">No falta nada.</li>';
-    // «Preparar compra» de fruta y verdura aunque no haya bajado del mínimo (RN-43).
-    raiz.querySelector(".preparar").innerHTML = E.categorias.filter(function (c) { return c.objetivo_medida === "raciones"; })
-      .map(function (c) { return '<button class="boton-secundario" data-preparar="' + c.id + '">Preparar compra · ' + esc(c.nombre) + '</button>'; }).join("");
   }
 
   function abrirPropuesta(c, cantidad) {
@@ -62,8 +79,16 @@
 
   function comprar(l) {
     var p = l.producto_id && prod(l.producto_id);
-    // Fruta y verdura: se pregunta si son unidades o paquetes (D-38).
-    if (p && App.esRaciones(p) && (p.unidades_por_paquete || 1) > 1) {
+    // Fruta y verdura que se compra de las dos formas: se pregunta (D-44). Si es paquete, su peso.
+    if (p && App.esRaciones(p) && App.formas(p) === "paquetes") {
+      App.pedirPeso(p, App.pesoHabitual(p), function (g) {
+        hecho(Datos.quitarDeLista(l.id).then(function () {
+          return Datos.registrar({ producto: p.id, tipo: "compra", cantidad: l.cantidad || 1, zona: "fresco", origen: "lista", formato: "paquete", peso: g });
+        }), p.nombre);
+      });
+      return;
+    }
+    if (p && App.esRaciones(p) && App.formas(p) === "ambos") {
       U.abrirHoja('<h2>Comprado · ' + esc(p.nombre) + '</h2><label class="campo">Cantidad' + U.contador(l.cantidad || 1) + '</label>' +
         '<div class="segmentos grandes"><button data-f="unidad">Unidades</button><button data-f="paquete">Paquetes</button></div>' +
         '<div class="botones"><button class="boton-secundario" data-cerrar>Cancelar</button></div>', function (h) {
@@ -73,9 +98,12 @@
               var n = U.valorContador(h, ".contador");
               U.cerrarHoja();
               // Se cierra la línea y la entrada se registra con su formato.
-              hecho(Datos.quitarDeLista(l.id).then(function () {
-                return Datos.registrar({ producto: p.id, tipo: "compra", cantidad: n, zona: "fresco", origen: "lista", formato: b.dataset.f });
-              }), p.nombre);
+              var registrar = function (g) {
+                hecho(Datos.quitarDeLista(l.id).then(function () {
+                  return Datos.registrar({ producto: p.id, tipo: "compra", cantidad: n, zona: "fresco", origen: "lista", formato: b.dataset.f, peso: g || null });
+                }), p.nombre);
+              };
+              if (b.dataset.f === "paquete") App.pedirPeso(p, App.pesoHabitual(p), registrar); else registrar(null);
             });
           });
         });

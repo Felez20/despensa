@@ -240,3 +240,15 @@ legend { font-weight: 600; padding: 0 6px; }
 .propuesta .linea .icono { flex: none; }
 .propuesta-resumen .boton-principal:disabled { background: #c7c7cc; }
 .lista-piezas { max-height: 50vh; overflow: auto; }
+.filas .tienda { padding: 18px 16px 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); background: #f7f7f8; border-bottom: 1px solid var(--linea); }
+.filas .tienda span { font-weight: 400; }
+
+/* Ayuda */
+.ayuda-cuerpo { padding: 8px 16px 32px; max-width: 760px; margin: 0 auto; }
+.ayuda details { border-bottom: 1px solid var(--linea); }
+.ayuda summary { padding: 14px 0; font-size: 17px; font-weight: 600; cursor: pointer; }
+.ayuda-texto { padding: 0 0 14px; font-size: 15px; line-height: 1.45; }
+.ayuda-texto ul { padding-left: 20px; margin: 6px 0; }
+.ayuda-texto li { margin: 4px 0; }
+.ayuda-tabla { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.ayuda-tabla th, .ayuda-tabla td { border: 1px solid var(--linea); padding: 6px; text-align: left; vertical-align: top; }
