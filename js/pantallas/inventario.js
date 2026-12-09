@@ -42,15 +42,21 @@
     t.textContent = filtro.sinStock ? "Ocultar productos sin stock" : "Ver productos sin stock (" + sin + ")";
   }
 
+  var abiertos = {};   // productos con el desplegable de marcas abierto
+
   function fila(p) {
-      var s = U.stock(p);
+      var s = U.stock(p), ms = U.marcas(p), abierto = ms.length && abiertos[p.id];
       var clase = U.caducaPronto(p) ? "rojo" : U.enMinimo(p) ? "naranja" : "";
       return '<li class="fila ' + clase + '">' +
         '<button class="fila-principal" data-ficha="' + esc(p.id) + '">' +
           '<span class="fila-nombre">' + esc(p.nombre) + '</span>' +
           (detalle(p) ? '<span class="fila-detalle">' + esc(detalle(p)) + '</span>' : '') +
         '</button>' +
+        (ms.length ? '<button class="flecha' + (abierto ? ' abierta' : '') + '" data-marcas="' + esc(p.id) + '" aria-label="Ver marcas"></button>' : '') +
         '<span class="fila-cantidad">' + U.cantidad(p, s.total) + '</span>' +
+        (abierto ? '<ul class="marcas">' + ms.map(function (m) {
+          return '<li><span>' + esc(m.marca) + '</span><span>' + esc(m.texto) + '</span></li>';
+        }).join("") + '</ul>' : '') +
       '</li>';
   }
 
@@ -181,6 +187,7 @@
       el.querySelector(".filas").addEventListener("click", function (ev) {
         var b = ev.target.closest("button");
         if (b && b.dataset.ficha) App.pantallas.ficha.abrir(b.dataset.ficha);
+        if (b && b.dataset.marcas) { abiertos[b.dataset.marcas] = !abiertos[b.dataset.marcas]; pintar(); }
       });
     },
     pintar: function () { if (raiz) { pintarFiltros(); pintarAccesos(); pintar(); } }

@@ -62,12 +62,12 @@
     // ---------- Productos ----------
     // Productos con sus lotes. Por defecto, solo los activos.
     productos: function (incluirInactivos) {
-      var q = sb.from("productos").select("*, existencias(*)").order("nombre");
+      var q = sb.from("productos").select("*, existencias(*, codigos_barras(marca))").order("nombre");
       if (!incluirInactivos) q = q.eq("activo", true);
       return q.then(comprobar);
     },
     producto: function (id) {
-      return sb.from("productos").select("*, existencias(*)").eq("id", id).single().then(comprobar);
+      return sb.from("productos").select("*, existencias(*, codigos_barras(marca))").eq("id", id).single().then(comprobar);
     },
     crearProducto: function (p) {
       return sb.from("productos").insert(p).select().single().then(comprobar);

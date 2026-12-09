@@ -240,6 +240,7 @@
       lotes.map(function (x) {
         var forma = x.formato === "paquete" ? (x.cantidad === 1 ? "paquete" : "paquetes") : (App.esRaciones(p) ? "unidades" : "");
         var info = [U.cantidad(p, x.cantidad) + " " + forma];
+        if (U.marca(x)) info.unshift(U.marca(x));
         if (x.zona === "congelado") info.push("congelado");
         if (x.caducidad) info.push("caduca el " + U.fecha(x.caducidad));
         if (x.raciones_por_paquete) info.push(x.raciones_por_paquete + " rac./paquete");

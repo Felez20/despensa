@@ -46,6 +46,7 @@
       if (e.raciones_por_paquete) info += " · " + e.raciones_por_paquete + " " + App.unidadObjetivo(App.categoria(p), e.raciones_por_paquete) + " por " + (e.formato === "paquete" ? "paquete" : "unidad");
       var aviso = e.zona === "fresco" && e.caducidad && U.diasHasta(e.caducidad) <= 3 ? " rojo" : "";
       var forma = e.formato === "paquete" ? (e.cantidad === 1 ? " paquete" : " paquetes") : "";
+      if (U.marca(e)) info = U.marca(e) + " · " + info;
       return '<li class="lote' + aviso + '"><div><strong>' + (e.zona === "fresco" ? "Fresco" : "Congelado") + ' · ' +
         U.cantidad(p, e.cantidad) + forma + '</strong><span>' + esc(info) + '</span></div>' +
         '<div class="ajuste"><button data-ajuste="-1" data-lote="' + e.id + '" class="signo" data-signo="-" aria-label="Quitar uno"></button>' +
@@ -63,6 +64,9 @@
           ? '<p class="stock-grande">' + s.paquetes + '<small> paq.</small>' + (s.unidades ? ' · ' + U.cantidad(p, s.unidades) + '<small> unid.</small>' : "") + '</p>'
           : '<p class="stock-grande">' + U.cantidad(p, s.total) + '<small> ' + (p.cuenta_por === "paquetes" ? "paquetes" : p.nombre_unidad || "unidades") + '</small></p>') +
         (App.esEnvase(p) ? '<p class="gris">' + s.medida + ' ' + uObj(s.medida) + ' en total</p>' : "") +
+        (U.marcas(p).length ? '<h2>Por marca</h2><ul class="marcas marcas-ficha">' + U.marcas(p).map(function (m) {
+          return '<li><span>' + esc(m.marca) + '</span><span>' + esc(m.texto) + '</span></li>';
+        }).join("") + '</ul>' : "") +
         '<h2>Existencias</h2><ul class="lotes">' + htmlLotes + '</ul>' +
         '<p class="nota">Los botones − y + corrigen errores (ajuste manual). Para registrar una compra usa el + del inventario o el escáner.</p>' +
         (s.fresco ? '<button class="boton-secundario ancho" id="btnCongelar">Congelar</button>' : "") +
@@ -156,7 +160,7 @@
     var html = '<h2>Congelar · ' + esc(p.nombre) + '</h2>';
     if (frescos.length > 1) {
       html += '<p>¿De qué lote?</p><div class="segmentos vertical">' + frescos.map(function (e) {
-        return '<button type="button" data-lote="' + e.id + '">' + U.cantidad(p, e.cantidad) + (e.formato === "paquete" ? " paq." : "") + ' · ' +
+        return '<button type="button" data-lote="' + e.id + '">' + (U.marca(e) ? esc(U.marca(e)) + ' · ' : '') + U.cantidad(p, e.cantidad) + (e.formato === "paquete" ? " paq." : "") + ' · ' +
           (e.caducidad ? "caduca el " + U.fecha(e.caducidad) : "sin fecha") + '</button>';
       }).join("") + '</div>';
     }

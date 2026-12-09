@@ -40,6 +40,26 @@
     });
   }
 
+  // Marca de un lote: la del código de barras con el que entró (D-45).
+  function marca(e) { return (e.codigos_barras && e.codigos_barras.marca) || (e.codigo ? "Sin marca" : ""); }
+
+  // Stock por marca: solo si algún lote entró con código de barras. [{ marca, texto }]
+  function marcas(p) {
+    var ls = p.existencias || [];
+    if (!ls.some(function (e) { return e.codigo; })) return [];
+    var g = {}, orden = [];
+    ls.forEach(function (e) {
+      var m = marca(e) || "Sin marca", k = m + "|" + e.formato;
+      if (!g[k]) { g[k] = { marca: m, formato: e.formato, n: 0 }; orden.push(k); }
+      g[k].n += e.cantidad;
+    });
+    return orden.map(function (k) { return g[k]; })
+      .sort(function (a, b) { return (a.marca === "Sin marca") - (b.marca === "Sin marca") || a.marca.localeCompare(b.marca); })
+      .map(function (x) {
+        return { marca: x.marca, texto: cantidad(p, x.n) + (x.formato === "paquete" ? (x.n === 1 ? " paquete" : " paquetes") : "") };
+      });
+  }
+
   function enMinimo(p) {
     return p.minimo != null && stock(p).medida <= p.minimo;
   }
@@ -107,7 +127,7 @@
 
   window.U = {
     esc: esc, cantidad: cantidad, stock: stock, diasHasta: diasHasta, caducaPronto: caducaPronto,
-    enMinimo: enMinimo, fecha: fecha, abrirHoja: abrirHoja, cerrarHoja: cerrarHoja,
+    enMinimo: enMinimo, marca: marca, marcas: marcas, fecha: fecha, abrirHoja: abrirHoja, cerrarHoja: cerrarHoja,
     contador: contador, activarContadores: activarContadores, valorContador: valorContador,
     aviso: aviso, mensajeError: mensajeError
   };

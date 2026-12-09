@@ -281,3 +281,14 @@ legend { font-weight: 600; padding: 0 6px; }
 .fila.rojo .fila-detalle { color: var(--rojo); }
 .caducidades .filas { max-width: 900px; margin: 0 auto; }
 .caducidades .filas.compacta .fila-principal { flex-direction: column; align-items: flex-start; gap: 0; }
+
+/* Stock por marca (D-45): flechita en el inventario y desplegable */
+.filas.compacta > li.fila { flex-wrap: wrap; }
+.flecha { flex: none; border: 0; background: none; width: 32px; align-self: stretch; position: relative; color: var(--gris); }
+.flecha::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+                  transform: translate(-50%, -70%) rotate(45deg); }
+.flecha.abierta::before { transform: translate(-50%, -30%) rotate(-135deg); }
+.marcas { list-style: none; margin: 0; padding: 0 16px 6px 28px; flex-basis: 100%; }
+.marcas li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--gris); padding: 2px 0; }
+.marcas-ficha { padding: 0; }
+.marcas-ficha li { font-size: 16px; color: var(--negro); padding: 6px 0; border-bottom: 1px solid var(--linea); }
