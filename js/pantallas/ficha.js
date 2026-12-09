@@ -68,7 +68,8 @@
           return '<li><span>' + esc(m.marca) + '</span><span>' + esc(m.texto) + '</span></li>';
         }).join("") + '</ul>' : "") +
         '<h2>Existencias</h2><ul class="lotes">' + htmlLotes + '</ul>' +
-        '<p class="nota">Los botones − y + corrigen errores (ajuste manual). Para registrar una compra usa el + del inventario o el escáner.</p>' +
+        '<p class="nota">Los botones − y + corrigen errores (ajuste manual). Para registrar una compra usa «Añadir existencias» o el escáner.</p>' +
+        '<button class="boton-secundario ancho" id="btnAnadirStock">Añadir existencias</button>' +
         (s.fresco ? '<button class="boton-secundario ancho" id="btnCongelar">Congelar</button>' : "") +
         '<h2>Reposición</h2>' +
         '<p>' + (p.cuenta_aparte ? (p.minimo != null ? "Va aparte: mínimo " + p.minimo + " · ideal " + (p.ideal != null ? p.ideal : "—") : "Va aparte, sin mínimo")
@@ -95,6 +96,9 @@
           .then(function () { abrir(p.id); })
           .catch(function (e) { U.aviso(U.mensajeError(e)); b.disabled = false; });
       });
+    });
+    c.querySelector("#btnAnadirStock").addEventListener("click", function () {
+      App.entradaManual(p.id, function () { abrir(p.id); });
     });
     var bc = c.querySelector("#btnCongelar");
     if (bc) bc.addEventListener("click", function () { congelar(p); });

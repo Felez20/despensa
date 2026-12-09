@@ -60,6 +60,8 @@
       '</li>';
   }
 
+  App.entradaManual = entradaManual;
+
   // Acceso a la cuadrícula de fruta y verdura (en el Mac se llega por aquí, sin escáner).
   function pintarAccesos() {
     var cats = E.categorias.filter(function (c) { return c.qr_id; });
@@ -79,7 +81,7 @@
   }
 
   // Hoja de entrada manual: cantidad, Nevera/Congelado, caducidad opcional y raciones o cuñas en carne y queso.
-  function entradaManual(id) {
+  function entradaManual(id, alTerminar) {
     var p = E.productos.find(function (x) { return x.id === id; });
     var esEnvase = App.esEnvase(p), cat = App.categoria(p);
     var previo = (p.existencias || []).map(function (x) { return x.raciones_por_paquete; }).filter(Boolean)[0] || 2;
@@ -163,7 +165,7 @@
           }).then(function (r) {
             U.cerrarHoja();
             U.aviso("+" + U.cantidad(p, n) + (fv && formato === "paquete" ? (n === 1 ? " paquete" : " paquetes") : "") + " · " + p.nombre);
-            App.recargar();
+            App.recargar().then(function () { if (alTerminar) alTerminar(); });
           }).catch(function (e) { U.aviso(U.mensajeError(e)); this.disabled = false; }.bind(this));
         });
       });
