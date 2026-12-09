@@ -6,6 +6,7 @@
   var E = App.estado, esc = U.esc;
   var raiz, escaner;
   var modo = "-", cantidad = 1;
+  var esperaMarca = null;    // producto del que se va a escanear una marca nueva (entrada manual)
   var enfocado = null;           // { texto, producto?, tipo } del código dentro del marco
   var bloqueado = null;          // código recién registrado: hay que sacarlo del marco para volver a usarlo
   var ultimo = { texto: null, hora: 0 };
@@ -86,6 +87,7 @@
 
   function volverANormal() {
     modo = "-"; cantidad = 1;                         // RN-18
+    esperaMarca = null;
     $("#cad").value = "";
     pintarControles();
   }
@@ -117,10 +119,12 @@
     }
     if (e.tipo === "codigo_nuevo") {
       // Se asigna una vez y se registra con el modo y la cantidad elegidos (RN-50).
+      var sug = esperaMarca ? E.productos.find(function (x) { return x.id === esperaMarca; }) : null;
+      esperaMarca = null;
       App.codigoNuevo(e.texto, function (prod, cb) {
         enfocado = { texto: e.texto, tipo: "producto", producto: prod, codigo: cb };
         pulsar();
-      });
+      }, sug);
       return;
     }
     if (e.tipo !== "producto") { U.aviso("Este código no es de la despensa."); return; }
@@ -307,6 +311,12 @@
       pintarControles();
     },
     mostrar: function () { if (escaner) arrancarCamara(); },
+    // Entrada manual con una marca nueva: el panel queda en modo + con la cantidad elegida.
+    marcaNueva: function (id, n) {
+      App.ir("panel");
+      modo = "+"; cantidad = n || 1; esperaMarca = id; pintarControles();
+      tarjeta("Escanea el código de barras de la marca nueva", (E.productos.find(function (x) { return x.id === id; }) || {}).nombre || "");
+    },
     ocultar: function () { if (escaner) escaner.parar(); },
     pintar: function () { if (raiz) actualizarBoton(); }
   };

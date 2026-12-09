@@ -92,6 +92,7 @@
     if (el) el.classList.toggle("alerta", alerta);
   }
 
+  App.ir = function (s) { ir(s); };
   function ir(seccion) {
     var antes = App.pantallas[App.actual];
     if (antes && antes.ocultar && seccion !== App.actual) antes.ocultar();

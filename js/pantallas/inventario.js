@@ -99,9 +99,35 @@
       (esEnvase ? '<label class="campo">' + (cat.objetivo_unidad === "cuñas" ? "Cuñas" : "Raciones") + ' por ' + (App.formatoEnvase(p) === "paquete" ? "paquete" : "unidad") + U.contador(previo) + '</label>' : "") +
       (fv ? '<label class="campo" id="campoPeso">Peso del paquete (gramos)<input id="pesoEntrada" type="number" inputmode="numeric" min="1" value="' + (App.pesoHabitual(p) || "") + '"></label>' : "") +
       '<label class="campo campo-caducidad">Caducidad (opcional)<input type="date" id="cad"></label>' +
+      '<div id="campoMarca" hidden><p class="etiqueta-campo">Marca</p><div class="segmentos vertical" id="marcas"></div></div>' +
       '<div class="botones"><button type="button" class="boton-secundario" data-cerrar>Cancelar</button>' +
       '<button type="button" class="boton-principal" id="btnAnadir">Añadir</button></div>',
       function (h) {
+        // Marca (D-45): si el producto ya tiene códigos de barras, se elige a cuál se vincula la entrada.
+        var codigo = null;
+        Datos.codigosDeProducto(id).then(function (cods) {
+          if (!cods.length) return;
+          var vistos = {}, opciones = cods.filter(function (c) {
+            var m = (c.marca || "").trim() || c.codigo;
+            if (vistos[m]) return false; vistos[m] = 1; return true;
+          });
+          h.querySelector("#campoMarca").hidden = false;
+          h.querySelector("#marcas").innerHTML = opciones.map(function (c) {
+            return '<button type="button" data-codigo="' + esc(c.codigo) + '">' + esc((c.marca || "").trim() || "Código " + c.codigo) + '</button>';
+          }).join("") + '<button type="button" data-codigo="" class="activo">Sin marca</button>' +
+            '<button type="button" data-nueva="1">Marca nueva (escanear)</button>';
+          h.querySelectorAll("[data-codigo]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              codigo = b.dataset.codigo || null;
+              h.querySelectorAll("#marcas button").forEach(function (x) { x.classList.toggle("activo", x === b); });
+            });
+          });
+          h.querySelector("[data-nueva]").addEventListener("click", function () {
+            var n = Number(h.querySelector(".contador output").textContent);
+            U.cerrarHoja();
+            App.pantallas.panel.marcaNueva(id, n);
+          });
+        }).catch(function () {});
         U.activarContadores(h);
         var zona = congeladoPorDefecto ? "congelado" : "fresco";
         var formato = formas === "paquetes" ? "paquete" : "unidad";
@@ -133,7 +159,7 @@
             producto: id, tipo: "compra", cantidad: n, zona: zona,
             caducidad: zona === "fresco" ? h.querySelector("#cad").value : null,
             raciones: esEnvase ? Number(contadores[1].textContent) : null,
-            origen: "inventario", peso: peso, formato: fv ? formato : (esEnvase || App.esPaquetesCat(p)) ? App.formatoEnvase(p) : null
+            origen: "inventario", peso: peso, codigo: codigo, formato: fv ? formato : (esEnvase || App.esPaquetesCat(p)) ? App.formatoEnvase(p) : null
           }).then(function (r) {
             U.cerrarHoja();
             U.aviso("+" + U.cantidad(p, n) + (fv && formato === "paquete" ? (n === 1 ? " paquete" : " paquetes") : "") + " · " + p.nombre);

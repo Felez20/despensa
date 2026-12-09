@@ -29,7 +29,8 @@
      "<li><strong>Carne, pescado y queso</strong>: cuántas raciones (o cuñas) es ese envase.</li>" +
      "<li><strong>Fruta y verdura</strong>: el peso del paquete, para calcular sus raciones.</li>" +
      "<li>Todo eso se guarda en el código: la próxima vez ya no pregunta.</li>" +
-     "<li><strong>Stock por marca:</strong> cada entrada escaneada con código de barras recuerda su marca. En el inventario, la flechita junto a la cantidad despliega cuánto hay de cada marca; en la ficha está el apartado «Por marca». Al quitar escaneando un código de barras, se resta de esa marca; con el QR del armario, si hay varias marcas, la app pregunta cuál.</li></ul>"],
+     "<li><strong>Stock por marca:</strong> cada entrada escaneada con código de barras recuerda su marca. En el inventario, la flechita junto a la cantidad despliega cuánto hay de cada marca; en la ficha está el apartado «Por marca». Al quitar escaneando un código de barras, se resta de esa marca; con el QR del armario, si hay varias marcas, la app pregunta cuál.</li>" +
+     "<li>Al añadir a mano desde el inventario un producto con códigos de barras, eliges la marca. «Marca nueva» te lleva al panel en modo + para escanear su código; el producto ya sale elegido.</li></ul>"],
 
     ["Fruta y verdura: la cuadrícula",
      "<ul><li>Escanea el QR de Fruta o de Verdura (los de la nevera) y sale una cuadrícula con dibujos.</li>" +

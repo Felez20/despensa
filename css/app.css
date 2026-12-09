@@ -292,3 +292,4 @@ legend { font-weight: 600; padding: 0 6px; }
 .marcas li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--gris); padding: 2px 0; }
 .marcas-ficha { padding: 0; }
 .marcas-ficha li { font-size: 16px; color: var(--negro); padding: 6px 0; border-bottom: 1px solid var(--linea); }
+.etiqueta-campo { font-size: 14px; color: var(--gris); margin: 14px 0 6px; }

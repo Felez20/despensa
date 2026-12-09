@@ -5,8 +5,8 @@
   var E = App.estado, esc = U.esc;
 
   // alTerminar(producto, codigoGuardado) se llama tras guardar.
-  function abrir(codigo, alTerminar) {
-    var elegido = null, sugerencia = null, suma = 1;
+  function abrir(codigo, alTerminar, sugerido) {
+    var elegido = sugerido || null, sugerencia = null, suma = 1;
     var h = U.abrirHoja(
       '<h2>Código nuevo</h2><p class="gris">' + esc(codigo) + '</p>' +
       '<p id="off" class="nota">Buscando el nombre en Open Food Facts…</p>' +
@@ -86,7 +86,8 @@
         h.querySelector("#campoOtro").hidden = suma !== "otro";
       });
     });
-    pintarResultados();
+    if (sugerido) h.querySelector("#buscaProd").value = sugerido.nombre;
+    pintarResultados(); actualizarEnvase();
 
     Datos.buscarOpenFoodFacts(codigo).then(function (s) {
       var off = h.querySelector("#off");
